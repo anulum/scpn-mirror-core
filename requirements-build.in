@@ -4,8 +4,12 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# SCPN Mirror Core — native wheel build backend (lock input)
+# SCPN Mirror Core — build back-ends (lock input)
 #
+# setuptools and wheel build this package and the kernel library's source
+# archive without build isolation (the README's hash-locked installation);
 # maturin builds the crate in rust/ and the kernel library's native module
-# in the parity job; CI installs it from the hash-locked requirements-build.txt.
+# in the parity job. CI installs them from the hash-locked requirements-build.txt.
 maturin==1.14.0
+setuptools==84.2.1
+wheel==0.48.0

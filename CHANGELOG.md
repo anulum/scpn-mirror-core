@@ -232,6 +232,10 @@ SCPN Mirror Core — CHANGELOG
   architecture-only state; the threat model records where the
   configuration and geometry parsers are still looser than the group's
   other cores.
+- `requirements-build.txt` also locks the package build back-end
+  (setuptools 84.2.1 and wheel 0.48.0, as in the group's other cores)
+  beside maturin, so the README's hash-locked installation can build the
+  kernel archive and the package without build isolation.
 - CI installs every Python set from hash-locked files, as SCPN-TOKAMAK-CORE
   does. `make lock` now also writes `requirements-dev.txt`, `requirements-cad.txt`,
   `requirements-kernels.txt` (the kernel library at `c83745c6` by source-archive
