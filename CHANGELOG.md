@@ -217,10 +217,16 @@ SCPN Mirror Core — CHANGELOG
   `LicenseRef-Owner-Supplied-Emblem`, each pinned by SHA-256 in
   `tests/test_brand_marks.py`. `docs/assets/generate_header.py` no longer
   writes `repo_header.png`.
-- The development and audit tools move to cyclonedx-bom 9.0.2, ruff 0.17.6, coverage 7.18.0, PyYAML 6.0.4 and types-PyYAML 6.0.12.20261206, with every lock
-  regenerated; the code-scanning, Scorecard and Go set-up actions and the
-  reuse and typos hooks move to their newest releases, and the Scorecard
+- The development and audit tools move to cyclonedx-bom 9.0.2, ruff 0.17.6,
+  coverage 7.18.0, PyYAML 6.0.4 and types-PyYAML 6.0.12.20261206, with every
+  lock regenerated; the code-scanning, Scorecard and Go set-up actions and
+  the reuse and typos hooks move to their newest releases, and the Scorecard
   workflow publishes its result.
+- The security policy names the package under `src/` as the executable
+  surface (its parsers, level-0 physics, geometry models and export
+  functions) instead of the earlier architecture-only state, states the
+  0.1.0 release as supported, and names GitHub private vulnerability
+  reporting beside the e-mail address.
 - CI installs every Python set from hash-locked files, as SCPN-TOKAMAK-CORE
   does. `make lock` now also writes `requirements-dev.txt`, `requirements-cad.txt`,
   `requirements-kernels.txt` (the kernel library at `c83745c6` by source-archive
