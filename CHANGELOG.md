@@ -14,6 +14,8 @@ SCPN Mirror Core — CHANGELOG
 
 ### Changed
 
+- The build back-end lock (`requirements-build.txt`) moves to maturin 1.16.0
+  (from 1.14.0); setuptools and wheel keep their pins.
 - The brand marks are those of the owner's 2026-12-08 brand kit: their
   metadata is the shared house set (title, author, description, copyright
   and licence, and the kit's name) instead of the editing tool's entries;
