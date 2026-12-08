@@ -227,6 +227,11 @@ SCPN Mirror Core — CHANGELOG
   functions) instead of the earlier architecture-only state, states the
   0.1.0 release as supported, and names GitHub private vulnerability
   reporting beside the e-mail address.
+- The Zenodo description, the citation abstract and the threat model
+  describe the `computational_prototype` package instead of the earlier
+  architecture-only state; the threat model records where the
+  configuration and geometry parsers are still looser than the group's
+  other cores.
 - CI installs every Python set from hash-locked files, as SCPN-TOKAMAK-CORE
   does. `make lock` now also writes `requirements-dev.txt`, `requirements-cad.txt`,
   `requirements-kernels.txt` (the kernel library at `c83745c6` by source-archive

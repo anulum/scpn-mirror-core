@@ -14,9 +14,16 @@ title: SCPN Mirror Core
 abstract: >-
   Governed device-family repository for simple, tandem, and gas-dynamic
   magnetic-mirror configurations within the SCPN Reactor Systems Research
-  Group. Currently architecture-only: boundary contracts, CONTROL adapter
-  specification, and validation tooling, with no implemented reactor
-  capability.
+  Group. Evidence maturity computational_prototype: a validated device
+  configuration model, diagnostic and clock semantics aligned with the SCPN
+  Phase Orchestrator observability catalogue, level-0 device physics
+  (diamagnetic mirror ratio and loss boundary, collisional time scales,
+  classical and gas-dynamic confinement scalings, the finite-Larmor-radius
+  criterion, fast-ion adiabaticity and the tandem Pastukhov chain) evaluated
+  through the shared numerics kernels of the pinned SCPN reactor kernel
+  library, and tessellated and B-rep device models with STL, glTF and STEP
+  exports. All parameter sets are synthetic; no real machine is described,
+  and the claim inventory is empty.
 authors:
   - family-names: Šotek
     given-names: Miroslav
