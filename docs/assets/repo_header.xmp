@@ -29,7 +29,7 @@ SCPN-MIRROR-CORE — README illustration metadata
           <rdf:li>AI-generated scientific illustration</rdf:li>
         </rdf:Bag>
       </dc:subject>
-      <dc:identifier>urn:sha256:c4955299d5328db8658402d70e287a08e6b0c6035b581f7f133c8f5c35ae65fb</dc:identifier>
+      <dc:identifier>urn:sha256:8066df00c63e2424612a4e52050dd189b83dccf7c8bbfde8ae32bdaabf713ce0</dc:identifier>
       <dc:source>Original illustration urn:sha256:e608b7c8f1164b194e7c3ed9fd665ebb9a56f30fa49b282cbc8a665d0ba6a416. Official white emblem urn:sha256:eb41d4bdf105d2deca838c3acb482d6966015824fe8d448a7da0b5f27c5fa596.</dc:source>
       <dc:type>Illustration</dc:type>
       <dc:format>image/png</dc:format>
