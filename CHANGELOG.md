@@ -12,8 +12,20 @@ SCPN Mirror Core — CHANGELOG
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-08
+
 ### Added
 
+- Installation and quick-start sections in the README; a test runs the
+  example, compares its output with the README text, checks that every
+  install command names the tag of the declared version and that the
+  hash-locked install builds without build isolation after the build lock.
+- Text and data mining reservation under Article 4(3) of Directive (EU)
+  2019/790, in the README and in `NOTICE`, as in the group's other cores.
+- README badge block for the evidence this repository has earned: the CI,
+  CodeQL, pre-commit, security-audit and docs workflows on `main`, the
+  AGPL-3.0-or-later licence, the commercial licence route and GitHub
+  Sponsors, bound by a contract test; unearned services stay forbidden.
 - Device 3D model (`src/scpn_mirror_core/geometry/`), the fourth
   implemented capability at `computational_prototype` (ADR 0007): a
   validated `DeviceGeometry` of thirteen SI envelope parameters
@@ -198,6 +210,17 @@ SCPN Mirror Core — CHANGELOG
 
 ### Changed
 
+- The README opens with the group's illustrated header image, described by
+  `docs/assets/repo_header.xmp`, carries the Buy Me a Coffee badge beside
+  GitHub Sponsors and closes with the PROTOSCIENCE, ANULUM and Fortis Studio
+  logos. The owner's brand marks are in `docs/assets/brand/` under
+  `LicenseRef-Owner-Supplied-Emblem`, each pinned by SHA-256 in
+  `tests/test_brand_marks.py`. `docs/assets/generate_header.py` no longer
+  writes `repo_header.png`.
+- The development and audit tools move to cyclonedx-bom 9.0.2, ruff 0.17.6, coverage 7.18.0, PyYAML 6.0.4 and types-PyYAML 6.0.12.20261206, with every lock
+  regenerated; the code-scanning, Scorecard and Go set-up actions and the
+  reuse and typos hooks move to their newest releases, and the Scorecard
+  workflow publishes its result.
 - CI installs every Python set from hash-locked files, as SCPN-TOKAMAK-CORE
   does. `make lock` now also writes `requirements-dev.txt`, `requirements-cad.txt`,
   `requirements-kernels.txt` (the kernel library at `c83745c6` by source-archive

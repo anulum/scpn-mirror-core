@@ -6,23 +6,23 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Mirror Core — repository header artwork generator
 
-"""Generate the three README header images (1280x640) for this repository.
+"""Generate the two alternative header images (1280x640) for this repository.
 
-Every image is original generated artwork derived from this repository's
-own domain surface — the magnetic bottle with its mirror throats, the
-three owned linear classes with their hard cell invariants, and the
-velocity-space loss cone the configuration model checks. The right-hand
-text panel states only facts backed by the repository itself.
+Both images are original generated artwork derived from this repository's
+own domain surface — the three owned linear classes with their hard cell
+invariants and the velocity-space loss cone the configuration model
+checks. The right-hand text panel states only facts backed by the
+repository itself.
 
 Outputs (written next to this script):
 
-- ``repo_header.png`` — the magnetic bottle: throat coils, central
-  cell, trapped bounce motion and loss-cone escape (used by
-  ``README.md``).
 - ``repo_header_cell_layouts.png`` — the three owned classes stacked
   with the end-plug invariant highlighted.
 - ``repo_header_loss_cone.png`` — the velocity-space loss cone with
   the one-half fraction flag.
+
+The README header image ``repo_header.png`` is supplied artwork, described
+by ``repo_header.xmp``; this script does not write it.
 
 Generation-time tooling only: requires ``numpy`` and ``matplotlib``,
 which are deliberately not part of the pinned development lock. Run as
@@ -213,133 +213,6 @@ def bottle_lines(
             lw=lw,
             alpha=alpha,
         )
-
-
-def generate_magnetic_bottle() -> None:
-    """Generate ``repo_header.png``: the magnetic bottle."""
-    plt = _pyplot()
-    fig = plt.figure(figsize=(WIDTH_IN, HEIGHT_IN), dpi=DPI, facecolor=BG)
-    ax = _art_axes(fig)
-    ax.set_xlim(0, 10)
-    ax.set_ylim(-2.6, 2.6)
-
-    grid_x = np.linspace(1.4, 8.6, 240)
-    grid_z = np.linspace(-1.6, 1.6, 120)
-    mesh_x, mesh_z = np.meshgrid(grid_x, grid_z)
-    shape = 0.35 + (1 - 0.35) * np.sqrt(
-        np.clip(1 - ((mesh_x - 5.0) / 3.6) ** 2, 0.0, 1.0)
-    )
-    rho = np.abs(mesh_z) / (1.15 * shape)
-    ax.contourf(
-        mesh_x,
-        mesh_z,
-        np.exp(-rho * 2.2) * (shape**0.6),
-        levels=30,
-        cmap=_glow_cmap(),
-        alpha=0.85,
-    )
-
-    bottle_lines(ax, 1.4, 8.6, 1.5, 0.34, lines=11, lw=1.0, alpha=0.75)
-
-    for coil_x in (1.4, 8.6):
-        ax.add_patch(
-            plt.Rectangle(
-                (coil_x - 0.18, 0.62),
-                0.36,
-                0.5,
-                fill=False,
-                ec=MAGENTA,
-                lw=1.8,
-                alpha=0.9,
-            )
-        )
-        ax.add_patch(
-            plt.Rectangle(
-                (coil_x - 0.18, -1.12),
-                0.36,
-                0.5,
-                fill=False,
-                ec=MAGENTA,
-                lw=1.8,
-                alpha=0.9,
-            )
-        )
-    ax.text(
-        1.4,
-        1.42,
-        "B_max",
-        color=MAGENTA,
-        fontsize=8.5,
-        fontfamily="monospace",
-        ha="center",
-        alpha=0.95,
-    )
-    ax.text(
-        8.6,
-        1.42,
-        "B_max",
-        color=MAGENTA,
-        fontsize=8.5,
-        fontfamily="monospace",
-        ha="center",
-        alpha=0.95,
-    )
-    ax.text(
-        5.0,
-        1.78,
-        "B_min · central cell",
-        color=PROBE,
-        fontsize=8.5,
-        fontfamily="monospace",
-        ha="center",
-        alpha=0.9,
-    )
-
-    ax.annotate(
-        "",
-        xy=(7.4, 0.0),
-        xytext=(2.6, 0.0),
-        arrowprops={"arrowstyle": "<->", "color": "white", "lw": 1.1, "alpha": 0.55},
-    )
-    ax.text(
-        5.0,
-        -0.4,
-        "trapped bounce motion",
-        color="white",
-        fontsize=7.5,
-        fontfamily="monospace",
-        ha="center",
-        alpha=0.6,
-    )
-
-    ax.annotate(
-        "",
-        xy=(9.05, 0.62),
-        xytext=(8.55, 0.18),
-        arrowprops={"arrowstyle": "->", "color": RED, "lw": 1.3, "alpha": 0.85},
-    )
-    ax.text(
-        8.9,
-        -0.55,
-        "loss cone escape",
-        color=RED,
-        fontsize=7.5,
-        fontfamily="monospace",
-        ha="right",
-        alpha=0.9,
-    )
-
-    ax.text(
-        5.0,
-        -2.3,
-        "mirror ratio R = B_max / B_min · linear axisymmetric bottle",
-        color="#445566",
-        fontsize=8,
-        fontfamily="monospace",
-        ha="center",
-    )
-    _text_panel(fig, "The Magnetic Bottle, Declared Truth")
-    _save(fig, plt, "repo_header.png")
 
 
 def generate_cell_layouts() -> None:
@@ -556,6 +429,5 @@ def generate_loss_cone() -> None:
 
 
 if __name__ == "__main__":
-    generate_magnetic_bottle()
     generate_cell_layouts()
     generate_loss_cone()

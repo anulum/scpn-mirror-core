@@ -14,8 +14,8 @@ SCPN Mirror Core — SECURITY
 
 | State | Supported |
 |---|---|
-| Local `main` at current tip | yes — the only supported state |
-| Any released version | none exists |
+| `main` at its current tip | yes |
+| 0.1.0, the latest release | yes |
 
 The repository is `architecture_only`: its executable surface is limited to
 the validation tooling under `tools/` (manifest validator, descriptor
