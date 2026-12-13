@@ -14,6 +14,13 @@ SCPN Mirror Core — CHANGELOG
 
 ### Changed
 
+- Workflow commands longer than the YAML line limit are split with a line
+  continuation; what runs is unchanged.
+- Markdown and TOML files follow the new linters: table separator rows carry
+  spaces; e-mail addresses are autolinked; the NOTICE title is a heading;
+  repeated `Added` lists within a release section are one list (no entry
+  changed); TOML comments are aligned (`pyproject.toml`; the data are
+  unchanged).
 - The build back-end lock (`requirements-build.txt`) moves to maturin 1.16.0
   (from 1.14.0); setuptools and wheel keep their pins.
 - The brand marks are those of the owner's 2026-12-08 brand kit: their
@@ -37,6 +44,15 @@ SCPN Mirror Core — CHANGELOG
 
 ### Added
 
+- Supply-chain and CI hardening: every workflow job starts with the pinned
+  egress-hardening step; the security audit scans every requirements lock
+  with osv-scanner and runs the repository's own Semgrep rules
+  (`.semgrep.yml`) in a digest-pinned container without network; pull
+  requests get a dependency review. `tests/test_ci_hardening.py` keeps the
+  arrangement in place.
+- Lint hooks for YAML (yamllint), Markdown (markdownlint-cli2) and TOML
+  (taplo), and a conventional-commit form check at commit-msg beside the
+  trailer check.
 - `SECURITY-INSIGHTS.yml`, an OpenSSF Security Insights 2.2.0 document of the
   reporting route, the owner, the licence, the linked policies, the security
   tools the workflows run and the release distribution points, and
@@ -142,33 +158,6 @@ SCPN Mirror Core — CHANGELOG
   members are declarations: no observation, phase, mapping, or control
   authority is created.
 
-### Fixed
-
-- `tools/preflight.py` no longer fails in local checkouts for reasons CI
-  never sees. Both fixes are ported from SCPN-TOKAMAK-CORE.
-  - The documentation gate reads the Markdown files git would publish,
-    meaning tracked files plus new files that no ignore rule excludes. It
-    therefore skips a git-ignored private tree whose absolute links broke
-    the relative-link rule. Outside a work tree, or without git, it scans
-    as before.
-  - The shared-map search takes an optional upper bound
-    (`monorepo_map_path(..., search_limit=)`, passed through
-    `build_gate_plan(..., map_search_limit=)`). The standalone-checkout
-    tests now hold when pytest's temporary directory lies inside the
-    ecosystem tree. Production behaviour is unchanged.
-
-  New tests cover a tracked plus new but ignored tree, a deleted file, a
-  non-repository directory, a missing git, and the bounded and unbounded
-  map searches. Their git calls go through the gate runner, so no lint
-  exclusion is needed.
-
-- Added the nullable `timing_uncertainty_s` channel member (always `null`;
-  no event-relative candidate is applicable) so the diagnostic-plan
-  channel shape matches the portfolio-uniform envelope 1.1.0 contract;
-  fixture regenerated and re-pinned.
-
-### Added
-
 - Local gate parity with the wider ecosystem: the pre-commit chain now
   also runs REUSE licensing compliance and a typographical checker
   (`_typos.toml` carries the deliberate reactor vocabulary), and adds
@@ -245,6 +234,31 @@ SCPN Mirror Core — CHANGELOG
 - Continuous-integration, code-scanning, security-audit, documentation,
   SBOM, pre-commit, and Scorecard workflow definitions (read-only
   permissions; no publication or deployment workflows).
+
+### Fixed
+
+- `tools/preflight.py` no longer fails in local checkouts for reasons CI
+  never sees. Both fixes are ported from SCPN-TOKAMAK-CORE.
+  - The documentation gate reads the Markdown files git would publish,
+    meaning tracked files plus new files that no ignore rule excludes. It
+    therefore skips a git-ignored private tree whose absolute links broke
+    the relative-link rule. Outside a work tree, or without git, it scans
+    as before.
+  - The shared-map search takes an optional upper bound
+    (`monorepo_map_path(..., search_limit=)`, passed through
+    `build_gate_plan(..., map_search_limit=)`). The standalone-checkout
+    tests now hold when pytest's temporary directory lies inside the
+    ecosystem tree. Production behaviour is unchanged.
+
+  New tests cover a tracked plus new but ignored tree, a deleted file, a
+  non-repository directory, a missing git, and the bounded and unbounded
+  map searches. Their git calls go through the gate runner, so no lint
+  exclusion is needed.
+
+- Added the nullable `timing_uncertainty_s` channel member (always `null`;
+  no event-relative candidate is applicable) so the diagnostic-plan
+  channel shape matches the portfolio-uniform envelope 1.1.0 contract;
+  fixture regenerated and re-pinned.
 
 ### Changed
 

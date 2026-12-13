@@ -52,7 +52,7 @@ Parameters: 100000 points, 3 warm-up passes,
 20 timed passes.
 
 | Backend | P50 µs/point | P95 µs/point | P99 µs/point | mean µs/point | throughput points/s | status |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | `python_floor` (public API, always available) | 43.794 | 46.651 | 49.348 | 44.513 | 22834 | measured |
 | `rust_native` (optional build: `rust/`, maturin; fetches the pinned kernel crate) | 2.338 | 2.679 | 2.749 | 2.434 | 427655 | measured |
 
@@ -83,7 +83,7 @@ Parameters: 4096 segments per body
 3 warm-up passes, 20 timed passes.
 
 | Backend | P50 µs/face | P95 µs/face | P99 µs/face | mean µs/face | throughput faces/s | status |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | `python_floor` (public API, always available) | 16.211 | 18.548 | 20.646 | 16.647 | 61686 | measured |
 | `rust_native` (optional build of the pinned library's `rust/`, maturin) | 0.478 | 0.518 | 0.522 | 0.485 | 2093173 | measured |
 
@@ -110,7 +110,7 @@ Back-end: CadQuery 2.8.0 with OCP 7.9.3.1.1.
 Parameters: 2 warm-up runs, 10 timed runs.
 
 | Operation | P50 ms | P95 ms | P99 ms | mean ms | status |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | `brep_build_and_manifest` | 113.4 | 128.3 | 128.3 | 115.7 | measured |
 | `step_export_normalised` | 23.7 | 24.4 | 24.4 | 23.7 | measured |
 | `facet_ten_bodies` | 1948.6 | 2087.4 | 2087.4 | 1980.6 | measured |

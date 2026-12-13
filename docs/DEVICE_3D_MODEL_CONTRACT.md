@@ -21,7 +21,7 @@ statement.
 ## Records
 
 | Record | Schema | Identity |
-|---|---|---|
+| --- | --- | --- |
 | Device configuration | package `DeviceConfiguration` record | `configuration_digest_sha256` |
 | Device geometry | package `DeviceGeometry` record (thirteen SI fields) | `geometry_digest_sha256` |
 | Device model | `scpn.mirror-3d-model.v1` version `1.0.0` | `model_sha256` = SHA-256 of the canonical model record |
@@ -79,7 +79,7 @@ face, `c = L/2 + L_m/2` its outboard face, `e = c + L_t` a tank's outboard
 face and `w = e + t_w` the end of the assembly.
 
 | Node name | Role | Material token | Analytic body |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `central_cell_vessel` | `vacuum_boundary` | `vessel_wall` | annular tube, bore to bore+wall, `z in [-v, v]` |
 | `central_cell_coil_upstream` | `coil` | `coil_conductor` | annular tube, bore to bore+winding, `z in [-(d + L_d/2), -(d - L_d/2)]` |
 | `central_cell_coil_downstream` | `coil` | `coil_conductor` | annular tube, bore to bore+winding, `z in [d - L_d/2, d + L_d/2]` |
