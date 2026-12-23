@@ -69,7 +69,7 @@ from scpn_reactor_kernels.cad import (
 from scpn_reactor_kernels.cad import (
     step_sha256 as _step_bytes_sha256,
 )
-from scpn_reactor_kernels.errors import CadError, GeometryError
+from scpn_reactor_kernels.errors import CadError, CadUnavailableError, GeometryError
 from scpn_reactor_kernels.geometry import Profile, TriangleMesh, require_segments
 
 from scpn_mirror_core.configuration import DeviceConfiguration
@@ -510,6 +510,8 @@ def build_device_cad(
             linear_deflection_m,
             segments,
         )
+    except CadUnavailableError:
+        raise
     except CadError as exc:
         raise DeviceGeometryError(str(exc)) from exc
     extras = {

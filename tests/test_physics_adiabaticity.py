@@ -31,6 +31,7 @@ def test_alpha_is_the_gradient_length_over_the_parallel_gyroradius() -> None:
     assert result.parallel_speed_m_s == 0.5 * speed
     assert result.parallel_gyroradius_m == 0.5 * speed / frequency
     assert result.alpha == 0.5 / (0.5 * speed / frequency)
+    assert result.alpha is not None
     assert result.adiabatic is (result.alpha > ADIABATICITY_THRESHOLD)
     assert set(result.to_record()) == {
         "parallel_speed_m_s",

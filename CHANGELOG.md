@@ -12,6 +12,19 @@ SCPN Mirror Core — CHANGELOG
 
 ## [Unreleased]
 
+### Fixed
+
+- The four public parsers refuse JSON nested deeper than the decoder can
+  follow with the package's own error; a `RecursionError` escaped before.
+- `configuration_from_bytes` and `geometry_from_bytes` refuse duplicate
+  members and non-canonical bytes, as the plan and envelope parsers already
+  did. A repeated member was resolved silently by the last value before.
+- `build_device_cad` raises `CadUnavailableError` when the optional CAD
+  back-end is missing, as documented; it re-raised it as
+  `DeviceGeometryError` before.
+- `make test` measures `src/` and `tools/`, and `make typecheck`, the hook
+  and the hosted job check the same directories, as the preflight does.
+
 ### Changed
 
 - Workflow commands longer than the YAML line limit are split with a line

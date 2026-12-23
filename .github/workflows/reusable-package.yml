@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Mirror Core — reusable installed-wheel workflow
+
+name: Installed wheel
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  run:
+    name: Installed wheel in clean base and CAD environments
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.16"
+      - name: Install the hash-locked build backend
+        run: python -m pip install --require-hashes -r requirements-build.txt
+      - name: Build the wheel without build isolation
+        run: python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
+      - name: Install the system library the mesher links against
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libglu1-mesa
+      - name: Base environment without the CAD extra
+        run: |
+          python -m venv "$RUNNER_TEMP/base"
+          "$RUNNER_TEMP/base/bin/python" -m pip install --require-hashes -r requirements-kernels.txt
+          "$RUNNER_TEMP/base/bin/python" -m pip install --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          env -u PYTHONPATH "$RUNNER_TEMP/base/bin/python" -I "$GITHUB_WORKSPACE/tools/installed_package_check.py" --mode base --checkout "$GITHUB_WORKSPACE"
+      - name: CAD environment with the locked CAD extra
+        run: |
+          python -m venv "$RUNNER_TEMP/cad"
+          "$RUNNER_TEMP/cad/bin/python" -m pip install --require-hashes -r requirements-cad.txt -r requirements-kernels.txt
+          "$RUNNER_TEMP/cad/bin/python" -m pip install --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          env -u PYTHONPATH "$RUNNER_TEMP/cad/bin/python" -I "$GITHUB_WORKSPACE/tools/installed_package_check.py" --mode cad --checkout "$GITHUB_WORKSPACE"

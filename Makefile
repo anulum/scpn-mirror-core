@@ -13,7 +13,7 @@ PYTHON := $(VENV)/python
 
 venv:
 	python3 -m venv .venv
-	$(VENV)/pip install --require-virtualenv --require-hashes -r requirements-dev.txt -r requirements-kernels.txt
+	$(VENV)/pip install --require-virtualenv --require-hashes -r requirements-cad.txt -r requirements-kernels.txt
 	$(VENV)/pip install --require-virtualenv --no-deps -e .
 
 # Hash-locked install sets. `make lock` regenerates every requirements-*.txt
@@ -41,15 +41,16 @@ lint:
 	$(VENV)/ruff format --check .
 
 typecheck:
-	$(VENV)/mypy --strict src tools tests benchmarks
+	$(VENV)/mypy --strict src tools tests benchmarks conftest.py
 
 test:
-	$(VENV)/pytest -q --cov=tools --cov-branch --cov-fail-under=100
+	$(VENV)/pytest -q --cov=src --cov=tools --cov-branch --cov-fail-under=100
 
 validate:
 	$(PYTHON) tools/validate_reactor_domain.py reactor-domain.json
 	$(PYTHON) tools/derive_studio_descriptor.py --check
 	$(PYTHON) tools/generate_capability_inventory.py --check
+	$(PYTHON) tools/audit_workflows.py
 
 rust:
 	cd rust && cargo fmt --check && cargo clippy --all-targets --features python -- -D warnings && cargo doc --no-deps --features python && cargo test

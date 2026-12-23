@@ -146,6 +146,14 @@ max-statements = 54
 [tool.ruff.lint.per-file-ignores]
 # assert is the pytest contract surface
 "tests/*" = ["S101"]
+# the enrollment test lists the tracked tree with one fixed `git ls-files`
+# vector resolved through shutil.which, without a shell or untrusted input
+# (scope of S603)
+"tests/test_surface_enrollment.py" = ["S603"]
+# the installed-package test runs the check in a second interpreter without the
+# CAD back-end: a fixed argument vector with the test's own interpreter,
+# without a shell and without untrusted input (scope of S603)
+"tests/test_installed_package_check.py" = ["S603"]
 # a parametrised test receives its boolean case from pytest, which supplies
 # every parameter by name, so the signature cannot be keyword-only and the
 # boolean is the case under test rather than a flag a caller might confuse
