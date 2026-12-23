@@ -55,9 +55,16 @@ def build(
 
     Parameters
     ----------
-    configuration, geometry, radius, profile, segments
-        Replacements for the reference design; ``None`` keeps the
-        reference part.
+    configuration
+        Device configuration; ``None`` keeps the reference one.
+    geometry
+        Device geometry; ``None`` keeps the reference one.
+    radius
+        Plasma radius at the midplane; ``None`` keeps the reference one.
+    profile
+        Axial field samples; ``None`` keeps the reference ones.
+    segments
+        Segment count of the tessellation.
 
     Returns
     -------

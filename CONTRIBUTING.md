@@ -48,6 +48,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 make lint typecheck test validate   # or: make preflight
 ```
 
+The same toolchain is available as a development container
+(`.devcontainer/devcontainer.json`). A change that a reader can notice adds a
+fragment in [`changelog.d/`](changelog.d/README.md).
+
 All gates in `VALIDATION.md` must pass before a commit is proposed. Commits
 are atomic, descriptive, and staged by explicit pathspec. History is never
 rewritten.

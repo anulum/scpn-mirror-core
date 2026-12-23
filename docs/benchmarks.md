@@ -18,7 +18,7 @@ backends marked explicitly, provenance in the artefact).
 
 The records below were measured with the shared kernel library at
 `c83745c6011d9b0ea6c413cf0b7d607c724090e7` (`2.0.0.dev0`; see
-[the dependency validation](../VALIDATION.md#shared-kernel-dependency)),
+`VALIDATION.md#shared-kernel-dependency`),
 at commit `cacb3ce4cd8b`, on a shared server rather than the workstation of the
 earlier records. Numbers from the two hosts are not comparable, and the
 speed-up columns compare backends within one run. One-minute load averages

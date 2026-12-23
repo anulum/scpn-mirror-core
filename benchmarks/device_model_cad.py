@@ -36,18 +36,17 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
 
-ROOT: Final = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+from scpn_reactor_kernels.errors import CadUnavailableError
 
-from scpn_reactor_kernels.errors import CadUnavailableError  # noqa: E402
-
-from scpn_mirror_core.configuration import (  # noqa: E402
+from scpn_mirror_core.configuration import (
     DeviceConfiguration,
     RegistryBinding,
 )
-from scpn_mirror_core.geometry import DeviceGeometry  # noqa: E402
-from scpn_mirror_core.geometry.profile import FieldProfile  # noqa: E402
-from scpn_mirror_core.parameters import CellLayout, MirrorField  # noqa: E402
+from scpn_mirror_core.geometry import DeviceGeometry
+from scpn_mirror_core.geometry.profile import FieldProfile
+from scpn_mirror_core.parameters import CellLayout, MirrorField
+
+ROOT: Final = Path(__file__).resolve().parents[1]
 
 SCHEMA: Final = "scpn-mirror-core.device-model-cad-benchmark.v1"
 MIDPLANE_PLASMA_RADIUS_M: Final = 0.05
@@ -238,7 +237,7 @@ def provenance() -> dict[str, Any]:
     git = shutil.which("git")
     if git is not None:
         with contextlib.suppress(OSError):
-            commit = subprocess.run(  # noqa: S603
+            commit = subprocess.run(
                 [git, "rev-parse", "HEAD"],
                 cwd=ROOT,
                 capture_output=True,

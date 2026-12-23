@@ -36,10 +36,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
 
-ROOT: Final = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
-from scpn_mirror_core.physics import (  # noqa: E402
+from scpn_mirror_core.physics import (
     adiabaticity,
     collision_times,
     confinement_scalings,
@@ -47,7 +44,9 @@ from scpn_mirror_core.physics import (  # noqa: E402
     loss_boundary,
     tandem_confinement,
 )
-from scpn_mirror_core.physics.mirror import MirrorRatio  # noqa: E402
+from scpn_mirror_core.physics.mirror import MirrorRatio
+
+ROOT: Final = Path(__file__).resolve().parents[1]
 
 SCHEMA: Final = "scpn-mirror-core.level0-physics-benchmark.v1"
 

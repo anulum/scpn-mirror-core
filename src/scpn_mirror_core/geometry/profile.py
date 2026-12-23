@@ -286,8 +286,10 @@ def _radius_at(
     ----------
     height
         Height inside ``[low[0], high[0]]``.
-    low, high
-        The two ``(z, radius)`` samples bounding the segment.
+    low
+        The ``(z, radius)`` sample at the lower end of the segment.
+    high
+        The ``(z, radius)`` sample at the upper end of the segment.
 
     Returns
     -------

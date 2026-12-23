@@ -66,6 +66,8 @@ from scpn_mirror_core.geometry import (
     write_step,
 )
 
+pytestmark = pytest.mark.cad
+
 #: Digest of the reference CAD model record in the pinned back-end
 #: environment (cadquery 2.8.0, OCP 7.9.3.1); a back-end bump re-pins it
 #: as a governed data change (ADR 0008).
@@ -330,7 +332,7 @@ def test_step_round_trip_reproduces_the_volumes(tmp_path: Path) -> None:
         "solids = cadquery.importers.importStep(sys.argv[1]).solids().vals();"
         "print(json.dumps(sorted(float(s.Volume()) for s in solids)))"
     )
-    completed = subprocess.run(  # noqa: S603
+    completed = subprocess.run(
         [sys.executable, "-c", script, str(target)],
         capture_output=True,
         text=True,

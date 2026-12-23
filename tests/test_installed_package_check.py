@@ -87,11 +87,13 @@ def test_configuration_document_is_canonical() -> None:
     assert configuration.canonical_bytes() == CONFIGURATION_DOCUMENT
 
 
+@pytest.mark.cad
 def test_cad_mode_builds_a_model_where_the_back_end_exists() -> None:
     """With the CAD extra installed, the cad mode has no findings."""
     assert public_path_findings("cad") == []
 
 
+@pytest.mark.cad
 def test_base_mode_reports_a_present_cad_back_end() -> None:
     """The base environment must not carry the CAD extra."""
     assert public_path_findings("base") == [
@@ -167,6 +169,7 @@ def test_base_mode_passes_where_the_back_end_is_not_installed(tmp_path: Path) ->
     assert done.stdout == "installed-package: PASS base\n"
 
 
+@pytest.mark.cad
 def test_check_from_the_checkout_fails(capsys: pytest.CaptureFixture[str]) -> None:
     """Run from the source tree, the check refuses the checkout import."""
     findings = check_installed("cad", REPO)

@@ -75,4 +75,4 @@ listed in the manifest; they are imported by the geometry modules.
 The corrected local-origin volume sum changes measure-bearing record
 identities. Export paths now refuse facets lost during float32 storage.
 The dependency evidence and the retained STEP unit limitation are in
-[`VALIDATION.md`](../../VALIDATION.md#shared-kernel-dependency).
+`VALIDATION.md#shared-kernel-dependency`.

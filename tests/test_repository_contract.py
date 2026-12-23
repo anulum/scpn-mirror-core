@@ -20,6 +20,7 @@ from manifest_io import canonical_json_bytes, load_json_object
 REPO = Path(__file__).resolve().parents[1]
 
 REQUIRED_PATHS = (
+    ".devcontainer/devcontainer.json",
     ".editorconfig",
     ".gitattributes",
     ".github/CODEOWNERS",
@@ -31,6 +32,7 @@ REQUIRED_PATHS = (
     ".github/ISSUE_TEMPLATE/feature_request.yml",
     ".gitignore",
     ".pre-commit-config.yaml",
+    ".vale.ini",
     ".zenodo.json",
     "ARCHITECTURE.md",
     "CHANGELOG.md",
@@ -45,14 +47,20 @@ REQUIRED_PATHS = (
     "README.md",
     "REUSE.toml",
     "ROADMAP.md",
+    "SECURITY-INSIGHTS.yml",
     "SECURITY.md",
     "SUPPORT.md",
     "VALIDATION.md",
+    "changelog.d/README.md",
+    "codemeta.json",
     "capability-inventory.json",
     "docs/ARCHITECTURE.md",
     "docs/CONTROL_ADAPTER_SPECIFICATION.md",
     "docs/THREAT_MODEL.md",
     "docs/adr/0001-repository-boundary.md",
+    "docs/index.md",
+    "docs/llms.txt",
+    "mkdocs.yml",
     "pyproject.toml",
     "conftest.py",
     "docs/adr/0002-device-configuration-model.md",
@@ -155,7 +163,7 @@ BADGE = re.compile(r"\[!\[([^\]]+)\]\(([^)\s]+)\)\]\(([^)\s]+)\)")
 
 @pytest.mark.parametrize("relative", REQUIRED_PATHS)
 def test_required_path_exists_and_is_not_empty(relative: str) -> None:
-    """Every Tier-0 and reactor-standard surface exists with content."""
+    """Every required surface exists with content."""
     path = REPO / relative
     assert path.is_file(), relative
     assert path.stat().st_size > 0, relative

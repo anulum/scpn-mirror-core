@@ -14,7 +14,7 @@ build-backend = "maturin"
 name = "scpn-mirror-native"
 version = "0.1.0"
 description = "Optional native level-0 physics kernels of SCPN Mirror Core (bit-exact with the pure-Python floor)"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 license = "AGPL-3.0-or-later"
 
 [tool.maturin]

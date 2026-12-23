@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12.14"
+          python-version: "3.14.11"
       - name: Install pinned toolchain
         run: python -m pip install --require-hashes -r requirements-dev.txt -r requirements-kernels.txt
       - name: Install the package with its pinned kernel library
@@ -37,8 +37,12 @@ jobs:
         run: ruff check .
       - name: Ruff format
         run: ruff format --check .
+      - name: Docstrings agree with signatures
+        run: pydoclint src tools tests benchmarks conftest.py
       - name: Mypy strict
         run: mypy --strict src tools tests benchmarks conftest.py
+      - name: Second type checker
+        run: basedpyright
       - name: Reactor domain manifest
         run: python tools/validate_reactor_domain.py reactor-domain.json
       - name: Studio descriptor drift

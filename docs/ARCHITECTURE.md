@@ -92,7 +92,7 @@ SCPN-CONTROL ──admitted ControlAction──► independent machine protectio
 | `src/scpn_mirror_core/physics/` | level-0 device physics (published mirror scalings and closed forms, composed record) |
 | `src/scpn_mirror_core/geometry/` | device envelope, the declared field profile and the flux tube it implies, the tier-G1 3D model, the tier-G2 CAD model and the open-format exports (ADR 0007, ADR 0008) |
 | `docs/DEVICE_3D_MODEL_CONTRACT.md` | consumer-facing contract of the exported model files |
-| `reactor-domain.json` → `kernel_library` | exact pin of `scpn-reactor-kernels` (commit object, kernel-inventory digest, consumed kernel; ADR 0006) |
+| `kernel_library` in `reactor-domain.json` | exact pin of `scpn-reactor-kernels` (commit object, kernel-inventory digest, consumed kernel; ADR 0006) |
 | `rust/` | optional native kernels (`scpn-mirror-rs`, depending on the library's Rust crate at the pinned commit), bit-exact with the Python floor |
 | `benchmarks/` | standard-conformant benchmark and committed local artefact |
 | `docs/CONTROL_ADAPTER_SPECIFICATION.md` | device-owned adapter contract |

@@ -10,14 +10,15 @@
 
 from __future__ import annotations
 
+import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
 from preflight import (
-    MAP_RELATIVE_TO_MONOREPO,
     build_gate_plan,
     check_docs,
     docs_gate,
@@ -30,6 +31,7 @@ from preflight import (
 )
 
 REPO = Path(__file__).resolve().parents[1]
+MAP_FILE = Path("shared/configs/scpn_reactor_family_repository_map.json")
 
 
 def test_run_command_gate_passes_on_zero_exit(tmp_path: Path) -> None:
@@ -128,14 +130,28 @@ def test_git_listing_is_absent_outside_a_work_tree(tmp_path: Path) -> None:
     assert git_markdown_files(tmp_path) is None
 
 
-def test_git_listing_is_absent_when_git_cannot_run(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Without a git executable the gate falls back instead of passing."""
-    monkeypatch.setenv("PATH", str(tmp_path / "no-bin"))
-    assert git_markdown_files(tmp_path) is None
+def test_git_listing_is_absent_when_git_cannot_run(tmp_path: Path) -> None:
+    """In a process that finds no git the gate falls back instead of passing."""
     (tmp_path / "README.md").write_text("[gone](missing.md)", encoding="utf-8")
-    assert len(check_docs(tmp_path)) == 1
+    program = (
+        "import sys; from pathlib import Path; "
+        "from preflight import check_docs, git_markdown_files; "
+        "root = Path(sys.argv[1]); "
+        "print(git_markdown_files(root), len(check_docs(root)))"
+    )
+    completed = subprocess.run(
+        [sys.executable, "-c", program, str(tmp_path)],
+        env={
+            **os.environ,
+            "PATH": str(tmp_path / "no-bin"),
+            "PYTHONPATH": str(REPO / "tools"),
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert (completed.returncode, completed.stderr) == (0, "")
+    assert completed.stdout == "None 1\n"
 
 
 def test_check_docs_accepts_valid_links(tmp_path: Path) -> None:
@@ -184,6 +200,8 @@ def test_gate_plan_covers_every_validation_surface(tmp_path: Path) -> None:
         "ruff-check",
         "ruff-format",
         "mypy",
+        "basedpyright",
+        "pydoclint",
         "tests",
         "reactor-domain",
         "studio-descriptor",
@@ -192,6 +210,9 @@ def test_gate_plan_covers_every_validation_surface(tmp_path: Path) -> None:
         "actionlint",
         "workflows",
         "docs",
+        "site",
+        "links",
+        "changelog",
     ]
 
 
@@ -208,7 +229,7 @@ def test_gate_plan_adds_map_cross_check_when_map_present() -> None:
 def test_monorepo_map_path_finds_the_map_in_an_ancestor(tmp_path: Path) -> None:
     """An ancestor carrying the machine map is found from any depth."""
     monorepo = tmp_path / "monorepo"
-    map_file = monorepo / MAP_RELATIVE_TO_MONOREPO
+    map_file = monorepo / MAP_FILE
     map_file.parent.mkdir(parents=True)
     map_file.write_text("{}", encoding="utf-8")
     repository = monorepo / "03_CODE" / "GROUP" / "REPO"
@@ -226,7 +247,7 @@ def test_monorepo_map_path_is_none_in_a_standalone_checkout(tmp_path: Path) -> N
 def test_monorepo_map_path_ignores_a_map_above_the_search_limit(tmp_path: Path) -> None:
     """A map above the limit stays invisible; a map directly under it is found."""
     outer = tmp_path / "outer"
-    map_file = outer / MAP_RELATIVE_TO_MONOREPO
+    map_file = outer / MAP_FILE
     map_file.parent.mkdir(parents=True)
     map_file.write_text("{}", encoding="utf-8")
     repository = outer / "inner" / "REPO"
@@ -237,18 +258,10 @@ def test_monorepo_map_path_ignores_a_map_above_the_search_limit(tmp_path: Path) 
 
 
 def test_monorepo_map_path_walks_to_the_root_when_no_ancestor_carries_the_map(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> None:
-    """A map name that no directory carries makes the search reach the root."""
-    import preflight as preflight_module
-
-    monkeypatch.setattr(
-        preflight_module,
-        "MAP_RELATIVE_TO_MONOREPO",
-        Path("no-such-ecosystem-directory") / "absent_repository_map.json",
-    )
-    repository = tmp_path / "anywhere" / "REPO"
-    repository.mkdir(parents=True)
+    """A root whose ancestors carry no map makes the search reach the end."""
+    repository = Path(tmp_path.anchor) / "no-such-ecosystem-directory" / "REPO"
     assert monorepo_map_path(repository) is None
     assert monorepo_map_path(repository, search_limit=tmp_path / "unrelated") is None
 
@@ -258,7 +271,7 @@ def test_gate_plan_carries_map_flag_when_an_ancestor_map_exists(
 ) -> None:
     """The validator gate gains ``--map`` when the map is reachable."""
     monorepo = tmp_path / "monorepo"
-    map_file = monorepo / MAP_RELATIVE_TO_MONOREPO
+    map_file = monorepo / MAP_FILE
     map_file.parent.mkdir(parents=True)
     map_file.write_text("{}", encoding="utf-8")
     repository = monorepo / "REPO"

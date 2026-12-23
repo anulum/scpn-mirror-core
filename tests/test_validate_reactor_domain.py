@@ -17,21 +17,12 @@ from typing import Any
 import pytest
 
 from manifest_io import load_json_object
+from preflight import monorepo_map_path
 from validate_reactor_domain import main, validate_manifest
 
 REPO = Path(__file__).resolve().parents[1]
 MANIFEST = REPO / "reactor-domain.json"
-MAP_RELATIVE = (
-    Path("agentic-shared") / "configs" / "scpn_reactor_family_repository_map.json"
-)
-MACHINE_MAP = next(
-    (
-        parent / MAP_RELATIVE
-        for parent in REPO.parents
-        if (parent / MAP_RELATIVE).is_file()
-    ),
-    REPO.parent.parent / MAP_RELATIVE,
-)
+MACHINE_MAP = monorepo_map_path(REPO)
 
 
 def write_manifest(tmp_path: Path, manifest: dict[str, Any]) -> Path:
@@ -53,9 +44,8 @@ def test_repository_manifest_is_valid() -> None:
     assert validate_manifest(MANIFEST, None) == []
 
 
-@pytest.mark.skipif(not MACHINE_MAP.is_file(), reason="canonical map not present")
 def test_repository_manifest_agrees_with_machine_map() -> None:
-    """The committed manifest passes the portfolio map cross-check."""
+    """The committed manifest is valid, also against the family map if there is one."""
     assert validate_manifest(MANIFEST, MACHINE_MAP) == []
 
 
@@ -507,7 +497,7 @@ def _rf_kl_manifest_with_pin() -> dict[str, Any]:
         for entry in manifest["excluded_domains"]
         if entry.get("domain") != KERNEL_EXCLUSION["domain"]
     ]
-    manifest["excluded_domains"] = [KERNEL_EXCLUSION, *excluded]
+    manifest["excluded_domains"] = [dict(KERNEL_EXCLUSION), *excluded]
     return manifest
 
 
