@@ -194,7 +194,13 @@ SURFACES: tuple[Surface, ...] = (
     ),
     Surface(
         "lint-and-scan-config",
-        (".semgrep.yml", ".yamllint.yaml", ".markdownlint-cli2.yaml", "taplo.toml"),
+        (
+            ".semgrep.yml",
+            ".yamllint.yaml",
+            ".markdownlint-cli2.yaml",
+            "osv-scanner.toml",
+            "taplo.toml",
+        ),
         ("ci-hardening", "yamllint", "markdownlint", "taplo", "reuse"),
     ),
     Surface(

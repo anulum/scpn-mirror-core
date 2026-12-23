@@ -55,7 +55,8 @@ jobs:
       - name: Dependency vulnerability audit
         run: |
           pip-audit --disable-pip -r requirements-dev.txt
-          pip-audit --disable-pip -r requirements-cad.txt
+          # Pillow has no fixed release; osv-scanner.toml holds the reason and the review date.
+          pip-audit --ignore-vuln GHSA-rr9w-vmjp-9cg9 --disable-pip -r requirements-cad.txt
           pip-audit --disable-pip -r requirements-build.txt
           pip-audit --disable-pip -r requirements-audit.txt
       - name: Licensing compliance
@@ -66,6 +67,7 @@ jobs:
       - name: Known-vulnerability scan of every lock (OSV)
         run: >-
           "$(go env GOPATH)/bin/osv-scanner" scan source
+          --config osv-scanner.toml
           -L requirements.txt:requirements-audit.txt
           -L requirements.txt:requirements-build.txt
           -L requirements.txt:requirements-cad.txt
