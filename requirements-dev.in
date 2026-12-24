@@ -14,7 +14,7 @@ ruff==0.17.8
 mypy==2.5.0
 pytest==9.2.0
 pytest-cov==7.1.0
-hypothesis==6.177.3
+hypothesis==6.177.4
 coverage==7.18.0
 reuse==6.3.0
 PyYAML==6.0.5
