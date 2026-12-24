@@ -20,7 +20,9 @@ Hypothesis runs derandomised so the hosted gate is reproducible.
 from __future__ import annotations
 
 import json
+import threading
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -50,6 +52,13 @@ PROPERTY_SETTINGS = settings(
     deadline=None,
     suppress_health_check=[HealthCheck.too_slow],
 )
+
+
+# CPython 3.14 follows nested JSON as far as the stack of the thread reaches, and the
+# main thread has the stack of the machine. With this size every supported interpreter
+# stops before 100 000 levels. CPython 3.13 counts to 10 000 instead and needs more
+# than 1 MiB for them.
+FIXED_STACK = 4 * 1024 * 1024
 
 
 class Canonical(Protocol):
@@ -141,6 +150,24 @@ def assert_contract(parser: Parser, data: bytes) -> None:
     assert parsed.canonical_bytes() == data
 
 
+def call_on_fixed_stack(function: Callable[..., object], *arguments: object) -> None:
+    """Call a function in a thread whose stack has one size on every machine.
+
+    Parameters
+    ----------
+    function
+        Function under test; its exception reaches the caller.
+    *arguments
+        Arguments of the function.
+    """
+    previous = threading.stack_size(FIXED_STACK)
+    try:
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            executor.submit(function, *arguments).result()
+    finally:
+        threading.stack_size(previous)
+
+
 def _leaf_paths(value: Any, prefix: tuple[Any, ...] = ()) -> list[tuple[Any, ...]]:
     """List the paths of every leaf in a JSON value."""
     if isinstance(value, dict):
@@ -220,9 +247,9 @@ def test_leaf_substitution_meets_the_contract(
 def test_deep_nesting_is_refused_with_the_package_error(
     parser: Parser, opening: bytes
 ) -> None:
-    """Nesting deeper than the interpreter recursion limit is a parser error."""
-    with pytest.raises(parser.error):
-        parser.parse(opening * 100_000)
+    """Nesting deeper than the interpreter can follow is a parser error."""
+    with pytest.raises(parser.error, match="JSON nesting is too deep"):
+        call_on_fixed_stack(parser.parse, opening * 100_000)
 
 
 @pytest.mark.parametrize("parser", PARSERS, ids=lambda parser: parser.name)
