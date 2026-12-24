@@ -38,6 +38,8 @@ from typing import Any
 import numpy as np
 
 OUT_DIR = Path(__file__).resolve().parent
+# A drawing changes only with this file, so it carries the year of its header.
+YEAR = Path(__file__).read_text(encoding="utf-8").split("Code 2020–", 1)[1][:4]
 
 BG = "#00050a"
 CYAN = "#00ccff"
@@ -142,7 +144,7 @@ def _text_panel(fig: Any, subtitle: str) -> None:
     ax.text(
         0.08,
         0.06,
-        "© 1996–2026 Miroslav Šotek",
+        f"© 1996–{YEAR} Miroslav Šotek",
         color="#445566",
         fontsize=7,
         fontfamily="monospace",
@@ -183,9 +185,9 @@ HOUSE_METADATA: dict[str, tuple[str, str]] = {
 }
 HOUSE_AUTHOR = "Miroslav Šotek, ANULUM"
 HOUSE_COPYRIGHT = (
-    "Concepts 1996-2026 Miroslav Šotek. All rights reserved.; Code 2020-2026 Miroslav "
-    "Šotek. All rights reserved. Licence AGPL-3.0-or-later; commercial licensing: "
-    "protoscience@anulum.li."
+    f"Concepts 1996-{YEAR} Miroslav Šotek. All rights reserved.; Code 2020-{YEAR} "
+    "Miroslav Šotek. All rights reserved. Licence AGPL-3.0-or-later; commercial "
+    "licensing: protoscience@anulum.li."
 )
 HOUSE_COMMENT = (
     "SCPN Reactor Systems figure. Repository: "

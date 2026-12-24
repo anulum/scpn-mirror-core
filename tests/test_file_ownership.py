@@ -77,6 +77,17 @@ def test_a_file_without_comments_has_its_ownership_record(name: str) -> None:
     ] * 2
 
 
+def test_a_header_drawing_carries_the_year_of_its_generator() -> None:
+    """A drawing changes only with its generator, so both name the same year."""
+    assets = REPO / "docs" / "assets"
+    lines = (assets / "generate_header.py").read_text(encoding="utf-8").splitlines()
+    year = lines[3].removeprefix("# © Code 2020–")[:4]
+    drawings = sorted(assets.glob("repo_header_*.png"))
+    assert drawings
+    for drawing in drawings:
+        assert f"Concepts 1996-{year} ".encode() in drawing.read_bytes(), drawing.name
+
+
 def test_the_funding_file_carries_the_owner() -> None:
     """The funding destinations open with the same ownership lines."""
     rows = (REPO / ".github" / "FUNDING.yml").read_text(encoding="utf-8").splitlines()
