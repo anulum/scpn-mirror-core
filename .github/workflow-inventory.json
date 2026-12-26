@@ -62,6 +62,25 @@
       "owner": "build and installed-wheel verification"
     },
     {
+      "file": "compatibility.yml",
+      "kind": "standalone",
+      "category": 4,
+      "jobs": [
+        "arm64",
+        "prerelease"
+      ],
+      "owner": "tests on ARM64 with native parity and on the coming CPython"
+    },
+    {
+      "file": "canary.yml",
+      "kind": "standalone",
+      "category": 4,
+      "jobs": [
+        "resolution"
+      ],
+      "owner": "weekly tests against the lowest and the newest dependencies"
+    },
+    {
       "file": "pre-commit.yml",
       "kind": "standalone",
       "category": 2,

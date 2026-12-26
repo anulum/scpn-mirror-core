@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Mirror Core — tests on ARM64 and on the coming CPython
+
+name: Compatibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arm64:
+    name: Linux ARM64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.11"
+      # The mesher of the CAD extra has no wheel for Linux on ARM64, so the CAD
+      # tests cannot run here.
+      - name: Install the hash-locked toolchain and the package
+        run: |
+          python -m pip install --require-hashes -r requirements-dev.txt -r requirements-kernels.txt -r requirements-build.txt
+          python -m pip install --no-deps -e .
+      - name: Tests
+        run: pytest -q -m "not cad"
+      - name: Pin the Rust toolchain
+        run: |
+          rustup toolchain install 1.98.0 --profile minimal
+          rustup default 1.98.0
+      - name: Build both native modules and prove bit-exact parity
+        run: |
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist ./rust
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist \
+            "scpn-reactor-kernels-native @ git+https://github.com/anulum/scpn-reactor-kernels.git@c83745c6011d9b0ea6c413cf0b7d607c724090e7#subdirectory=rust"
+          python -m pip install --no-deps dist/*.whl
+          pytest -q tests/test_physics_native_parity.py tests/test_geometry_native_parity.py
+  prerelease:
+    name: CPython 3.16 pre-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.16.0-alpha.3"
+      - name: Install the test runner and the package
+        run: |
+          python -m pip install --require-hashes -r requirements-test.txt -r requirements-kernels.txt
+          python -m pip install --no-deps -e .
+      # The other tests check the repository with tools that have no release for
+      # this interpreter yet.
+      - name: Tests of the package
+        run: >-
+          pytest -q -m "not cad" tests/test_configuration.py tests/test_parameters.py
+          tests/test_parser_properties.py tests/test_plan_envelope.py
+          tests/test_physics_*.py tests/test_geometry_*.py tests/test_observability_*.py
+          src docs/tutorials

@@ -76,6 +76,8 @@ verifies locally and in hosted CI.
 | `reusable-static-policy.yml` | lint, format, typing, domain policy, workflow guard |
 | `reusable-tests.yml` | tests with complete statement and branch coverage |
 | `reusable-package.yml` | wheel build and installed-wheel checks in clean base and CAD environments |
+| `compatibility.yml` | tests on Linux ARM64 with native parity and on the coming CPython |
+| `canary.yml` | weekly tests with the dependencies resolved to their lowest and newest versions |
 | `pre-commit.yml` | exact pre-commit parity |
 | `codeql.yml` | Python code scanning |
 | `security-audit.yml` | secrets, dependency, licence, and workflow policy |

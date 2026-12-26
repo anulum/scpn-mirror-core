@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Mirror Core — tests against the lowest and the newest dependencies
+
+name: Dependency canary
+
+on:
+  schedule:
+    - cron: "17 4 * * 3"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: canary-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resolution:
+    name: Dependencies resolved to ${{ matrix.resolution }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - resolution: lowest-direct
+            python: "3.13.18"
+          - resolution: highest
+            python: "3.14.11"
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      # The commit keeps its locks; only this run sees the other versions.
+      # While every direct dependency is pinned exactly, both resolutions differ from
+      # the lock in the indirect dependencies alone.
+      - name: Resolve the CAD extra without the lock
+        env:
+          RESOLUTION: ${{ matrix.resolution }}
+        run: |
+          python -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/python" -m pip install --require-hashes -r requirements-dev.txt
+          "$RUNNER_TEMP/tools/bin/uv" pip compile --quiet --generate-hashes --upgrade \
+            --python "$(command -v python)" --resolution "$RESOLUTION" \
+            --group test --extra cad --no-emit-package scpn-reactor-kernels \
+            --output-file "$RUNNER_TEMP/resolved.txt" pyproject.toml
+      - name: Install the resolved set and the package
+        run: |
+          python -m pip install --require-hashes -r "$RUNNER_TEMP/resolved.txt" -r requirements-kernels.txt
+          python -m pip install --no-deps -e .
+      - name: Install the system library the mesher links against
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libglu1-mesa
+      - name: Tests of the package and of the CAD model
+        run: >-
+          pytest -q tests/test_configuration.py tests/test_parameters.py
+          tests/test_parser_properties.py tests/test_plan_envelope.py
+          tests/test_physics_*.py tests/test_geometry_*.py tests/test_observability_*.py
+          src docs/tutorials
