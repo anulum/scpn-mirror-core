@@ -17,18 +17,20 @@ tolerances, when present. All parameter sets are synthetic fixtures.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
-from physics_fixtures import bits
+from physics_fixtures import bits, configuration
 from scpn_mirror_core.physics import (
     adiabaticity,
     collision_times,
     confinement_scalings,
     flr_criterion,
     loss_boundary,
+    mirror_ratio,
     tandem_confinement,
 )
-from scpn_mirror_core.physics.mirror import MirrorRatio
 
 native = pytest.importorskip("scpn_mirror_native")
 
@@ -51,10 +53,9 @@ def test_ratio_boundaries_collisions_and_confinement_are_bit_exact(
     ratio: float, beta: float, density: float, energy: float, mass: float
 ) -> None:
     """Every scalar of models 1-3 agrees bit for bit."""
-    effective = ratio / (1.0 - beta) ** 0.5
-    assert bits(native.effective_ratio(ratio, beta)) == bits(
-        MirrorRatio(ratio, beta, effective).effective_ratio
-    )
+    floor_r = mirror_ratio(configuration(b_max_t=0.86 * ratio, b_min_t=0.86), beta)
+    effective = floor_r.effective_ratio
+    assert bits(native.effective_ratio(floor_r.vacuum_ratio, beta)) == bits(effective)
     for charge, drop in ((1.0, 5.0), (-1.0, 5.0), (1.0, 0.0), (-1.0, 0.0)):
         floor = loss_boundary(effective, charge, energy, drop)
         got = native.loss_boundary(effective, charge, energy, drop)
@@ -163,6 +164,31 @@ def test_tandem_chain_is_bit_exact(ratio: float, plug_density: float) -> None:
     else:
         assert got[11] is not None
         assert bits(got[11]) == bits(floor.ambipolar_hole_energy_kev)
+
+
+def test_many_threads_get_the_values_of_one() -> None:
+    """Calls beside each other share no state, also without the interpreter lock."""
+
+    def evaluate(index: int) -> tuple[float | None, ...]:
+        chain = native.tandem_confinement(
+            1.5 + 0.03 * index,
+            5.0e20,
+            1.0e20,
+            5.0,
+            10.0,
+            2.5,
+            1.0,
+            0.86,
+            10.0,
+            0.2,
+            30.0,
+            0.7,
+        )
+        return (*chain, *native.collision_times(1.0e20, 1.0, 1.0 + index, 2.0, 1.0))
+
+    one = [evaluate(index) for index in range(2000)]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        assert list(pool.map(evaluate, range(2000))) == one
 
 
 def test_native_refusals_mirror_the_floor() -> None:

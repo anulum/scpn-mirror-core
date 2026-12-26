@@ -72,3 +72,31 @@ mod tests {
         assert!((high / low - 2.0).abs() <= 1.0e-12);
     }
 }
+
+#[cfg(kani)]
+mod proofs {
+    use super::*;
+
+    /// Any value from one millionth to one million, in the unit of the input.
+    fn in_range() -> f64 {
+        let value: f64 = kani::any();
+        kani::assume((1.0e-6..=1.0e6).contains(&value));
+        value
+    }
+
+    /// Without parallel motion no value is reported and no operation gives a NaN.
+    #[kani::proof]
+    fn a_zero_fraction_reports_no_value() {
+        let a = adiabaticity(
+            in_range(),
+            0.0,
+            in_range(),
+            in_range(),
+            in_range(),
+            in_range(),
+        );
+        assert!(a.parallel_gyroradius_m.is_none());
+        assert!(a.alpha.is_none());
+        assert!(a.adiabatic.is_none());
+    }
+}

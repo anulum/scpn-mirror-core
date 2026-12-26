@@ -19,6 +19,8 @@
 //! machine; the design records are ADR 0005 and ADR 0006 of the
 //! repository.
 
+#![forbid(unsafe_code)]
+
 pub mod adiabaticity;
 pub mod collisions;
 pub mod confinement;

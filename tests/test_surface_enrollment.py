@@ -70,8 +70,24 @@ SURFACES: tuple[Surface, ...] = (
     ),
     Surface(
         "native-crate",
-        ("rust/Cargo.toml", "rust/Cargo.lock", "rust/pyproject.toml", "rust/src/*.rs"),
-        ("cargo-fmt", "cargo-clippy", "cargo-doc", "cargo-test", "native-parity"),
+        (
+            "rust/Cargo.toml",
+            "rust/Cargo.lock",
+            "rust/deny.toml",
+            "rust/pyproject.toml",
+            "rust/src/*.rs",
+        ),
+        (
+            "cargo-fmt",
+            "cargo-clippy",
+            "cargo-doc",
+            "cargo-test",
+            "native-parity",
+            "rust-policy",
+            "rust-coverage",
+            "miri",
+            "kani",
+        ),
     ),
     Surface(
         "header-generator",

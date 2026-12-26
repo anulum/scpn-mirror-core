@@ -84,4 +84,18 @@ mod tests {
     fn worked_case_gives_zero_point_eight() {
         assert!((critical_mode_number(0.1, 1.0, 0.025) - 0.8).abs() <= 1.0e-15);
     }
+
+    #[test]
+    fn the_criterion_is_met_below_two_and_missed_above() {
+        let weak = flr_criterion(0.1, 1.0, 25.0, 2.0, 1.0, 0.86);
+        assert!(weak.m2_stabilised && weak.critical_mode_number < FLR_MODE_THRESHOLD);
+        assert_eq!(
+            weak.ion_gyroradius_m,
+            weak.ion_speed_m_s / weak.cyclotron_frequency_rad_s
+        );
+        let strong = flr_criterion(0.1, 1.0, 25.0, 2.0, 1.0, 8.6);
+        assert!(!strong.m2_stabilised);
+        let growth = strong.critical_mode_number / weak.critical_mode_number;
+        assert!((growth - 10.0).abs() <= 1.0e-13);
+    }
 }

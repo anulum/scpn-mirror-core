@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Mirror Core — checks of the native crate
+
+name: Rust checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    name: Dependencies, features and public interface
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # the interface check reads the crate at the commit before the change
+          fetch-depth: 0
+      - name: Pin the Rust toolchain and the oldest one that the crate supports
+        run: |
+          rustup toolchain install 1.98.0 1.85.0 --profile minimal
+          rustup default 1.98.0
+      - name: Install the checkers
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
+        with:
+          tool: cargo-audit@0.23.0,cargo-deny@0.22.3,cargo-hack@0.6.48,cargo-machete@0.10.1,cargo-semver-checks@0.52.0
+      - name: Advisories
+        working-directory: rust
+        run: cargo audit --deny warnings
+      - name: Licences, sources and duplicate versions
+        working-directory: rust
+        run: cargo deny --all-features check
+      - name: Unused dependencies
+        working-directory: rust
+        run: cargo machete --with-metadata
+      - name: Every feature set on the oldest supported Rust
+        working-directory: rust
+        run: cargo +1.85.0 hack check --feature-powerset --locked
+      - name: Public interface against the commit before the change
+        working-directory: rust
+        env:
+          API_BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}
+        run: cargo semver-checks --baseline-rev "$API_BASE_REVISION"
+  dynamic:
+    name: Coverage, Miri, careful and address sanitizer
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pin the nightly toolchain
+        run: |
+          rustup toolchain install nightly-2026-12-25 --profile minimal --component llvm-tools,miri,rust-src
+          rustup default nightly-2026-12-25
+      - name: Install the runners
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
+        with:
+          tool: cargo-careful@0.4.10,cargo-llvm-cov@0.9.4
+      - name: Tests with complete line and function coverage
+        working-directory: rust
+        run: cargo llvm-cov --locked --fail-under-lines 100 --fail-under-functions 100
+      - name: Tests in the Miri interpreter
+        working-directory: rust
+        run: cargo miri test --locked
+      - name: Tests on a standard library with its debug assertions
+        working-directory: rust
+        run: cargo careful test --locked
+      - name: Tests with the address sanitizer
+        working-directory: rust
+        env:
+          RUSTFLAGS: -Zsanitizer=address
+        run: cargo test --locked --target x86_64-unknown-linux-gnu
+  proofs:
+    name: Kani proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the verifier
+        run: |
+          rustup toolchain install 1.98.0 --profile minimal
+          rustup default 1.98.0
+          cargo install --locked kani-verifier --version 0.69.0
+          cargo kani setup
+      - name: Prove every harness
+        working-directory: rust
+        run: cargo kani

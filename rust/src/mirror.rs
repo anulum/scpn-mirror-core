@@ -92,3 +92,26 @@ mod tests {
         assert!(c.no_trapped_region);
     }
 }
+
+#[cfg(kani)]
+mod proofs {
+    use super::*;
+
+    /// Any finite input.
+    fn finite() -> f64 {
+        let value: f64 = kani::any();
+        kani::assume(value.is_finite());
+        value
+    }
+
+    /// The two extremes exclude each other, and each fixes its lost fraction.
+    #[kani::proof]
+    fn the_extremes_of_the_loss_boundary_exclude_each_other() {
+        let (ratio, energy) = (finite(), finite());
+        kani::assume(ratio > 0.0 && energy > 0.0);
+        let b = loss_boundary(ratio, finite(), energy, finite());
+        assert!(!(b.fully_confined && b.no_trapped_region));
+        assert!(!b.fully_confined || (b.sine_squared == 0.0 && b.isotropic_fraction == 0.0));
+        assert!(!b.no_trapped_region || b.isotropic_fraction == 1.0);
+    }
+}

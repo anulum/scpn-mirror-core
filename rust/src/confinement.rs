@@ -104,6 +104,29 @@ mod tests {
     }
 
     #[test]
+    fn the_scalings_carry_the_values_of_both_laws() {
+        let s = confinement_scalings(20.0, 1.5, 3.0e19, 1.25, 25.0, 2.5).unwrap();
+        let (log10_ratio, classical) = classical_confinement_time(3.0e19, 25.0, 20.0).unwrap();
+        assert_eq!(s.log10_mirror_ratio, log10_ratio);
+        assert_eq!(s.classical_time_s, classical);
+        let laws = gas_dynamic_confinement_time(20.0, 1.5, 1.25, 2.5);
+        assert_eq!(
+            (
+                s.sound_speed_m_s,
+                s.gas_dynamic_time_s,
+                s.gas_dynamic_printed_time_s
+            ),
+            laws
+        );
+        assert!((s.log10_mirror_ratio - 1.301_029_995_663_981_3).abs() <= 1.0e-15);
+    }
+
+    #[test]
+    fn a_ratio_outside_the_logarithm_is_refused() {
+        assert!(confinement_scalings(0.0, 1.0, 1.0e20, 1.0, 1.0, 1.0).is_err());
+    }
+
+    #[test]
     fn printed_coefficient_within_three_percent() {
         let (_, dimensional, printed) = gas_dynamic_confinement_time(1.0, 1.0, 1.0, 2.5);
         assert!((dimensional / printed - 1.0).abs() <= 0.03);
