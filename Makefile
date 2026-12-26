@@ -69,6 +69,7 @@ validate:
 	$(PYTHON) tools/derive_studio_descriptor.py --check
 	$(PYTHON) tools/generate_capability_inventory.py --check
 	$(PYTHON) tools/audit_workflows.py
+	$(PYTHON) tools/check_api_changes.py
 
 rust:
 	cd rust && cargo fmt --check && cargo clippy --all-targets --features python -- -D warnings && cargo doc --no-deps --features python && cargo test

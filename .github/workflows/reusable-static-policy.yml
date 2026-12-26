@@ -26,6 +26,9 @@ jobs:
         with:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # the API check reads the package at the commit before the change
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14.11"
@@ -57,5 +60,9 @@ jobs:
         run: python tools/derive_studio_descriptor.py --check
       - name: Capability inventory drift
         run: python tools/generate_capability_inventory.py --check
+      - name: Public API against the commit before the change
+        env:
+          API_BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}
+        run: python tools/check_api_changes.py
       - name: Workflow modularity guard
         run: python tools/audit_workflows.py

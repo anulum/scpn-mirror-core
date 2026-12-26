@@ -25,7 +25,7 @@ SCPN Mirror Core — pull request template
 - [ ] `make lint` passes
 - [ ] `make typecheck` passes
 - [ ] `make test` passes (100 % statement and branch coverage on `src/` and `tools/`)
-- [ ] `make validate` passes (manifest, descriptor, inventory)
+- [ ] `make validate` passes (manifest, descriptor, inventory, workflows, public API)
 - [ ] `reuse lint` and `actionlint` pass
 - [ ] `make links` and `make changelog` pass
 - [ ] Documentation and a change fragment updated where behaviour changed

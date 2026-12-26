@@ -190,6 +190,7 @@ def test_reference_cohort_covers_every_source_root() -> None:
     assert "bandit -q -c pyproject.toml -r src tools benchmarks" in reference
     assert "lint-imports --no-cache --no-logo" in reference
     assert "deptry src" in reference
+    assert "python tools/check_api_changes.py" in reference
 
 
 def test_make_targets_run_every_hosted_gate() -> None:
