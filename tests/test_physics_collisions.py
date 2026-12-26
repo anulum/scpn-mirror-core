@@ -89,5 +89,5 @@ def test_non_positive_inputs_are_refused(field: str) -> None:
         "charge_number": 1.0,
     }
     values[field] = 0.0
-    with pytest.raises(DeviceConfigurationError, match=field):
+    with pytest.raises(DeviceConfigurationError, match=f"^{field}: "):
         collision_times(**values)

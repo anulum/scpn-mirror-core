@@ -232,7 +232,7 @@ class DeviceGeometry:
         text = json.dumps(
             self.to_record(), sort_keys=True, separators=(",", ":"), allow_nan=False
         )
-        return (text + "\n").encode("utf-8")
+        return (text + "\n").encode()
 
     def digest_sha256(self) -> str:
         """Identify the exact geometry.

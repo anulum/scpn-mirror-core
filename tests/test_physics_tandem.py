@@ -95,8 +95,12 @@ def test_hole_energy_is_absent_when_the_denominator_is_not_positive() -> None:
 
 def test_plug_density_must_exceed_the_central_density() -> None:
     """A non-positive ion confining potential is refused, never evaluated."""
-    with pytest.raises(DeviceConfigurationError, match="plug_density_per_m3"):
+    with pytest.raises(DeviceConfigurationError) as refused:
         tandem_confinement(**arguments(plug_density_per_m3=1.0e20))
+    assert str(refused.value) == (
+        "plug_density_per_m3: must exceed central_density_per_m3 for a positive "
+        "ion confining potential, got 1e+20 <= 1e+20"
+    )
 
 
 def test_exponential_overflow_is_a_numerics_refusal() -> None:
@@ -123,11 +127,11 @@ def test_exponential_overflow_is_a_numerics_refusal() -> None:
 )
 def test_non_positive_inputs_are_refused(field: str) -> None:
     """Every numeric input is strictly positive."""
-    with pytest.raises(DeviceConfigurationError, match=field):
+    with pytest.raises(DeviceConfigurationError, match=f"^{field}: "):
         tandem_confinement(**arguments(**{field: 0.0}))
 
 
 def test_pastukhov_function_refuses_a_non_positive_ratio() -> None:
     """G needs a strictly positive ratio."""
-    with pytest.raises(DeviceConfigurationError, match="mirror_ratio"):
+    with pytest.raises(DeviceConfigurationError, match=r"^mirror_ratio: "):
         pastukhov_function(0.0)

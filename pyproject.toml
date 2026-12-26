@@ -57,6 +57,7 @@ dev = [
     "import-linter==2.18",
     "mkdocs-material==9.8.3",
     "mkdocs==1.6.1",
+    "mutmut==3.10.0",
     "mypy==2.5.0",
     "pre-commit==4.7.0",
     "pydoclint==0.12.1",
@@ -365,6 +366,25 @@ markers = [
     "ill_typed: passes a value that the annotation forbids, to see it refused",
 ]
 filterwarnings = ["error"]
+
+# Every change of an operation, a limit or a message below must make a test
+# fail. rust/.cargo/mutants.toml does the same for the native formulas.
+[tool.mutmut]
+source_paths = ["src/"]
+only_mutate = ["src/scpn_mirror_core/physics/*"]
+also_copy = ["conftest.py", "tools", "rust/tests"]
+pytest_add_cli_args = ["-p", "no:cacheprovider", "-p", "no:randomly"]
+pytest_add_cli_args_test_selection = [
+    "tests/test_physics_adiabaticity.py",
+    "tests/test_physics_collisions.py",
+    "tests/test_physics_confinement.py",
+    "tests/test_physics_level0.py",
+    "tests/test_physics_mirror.py",
+    "tests/test_physics_numerics.py",
+    "tests/test_physics_reference.py",
+    "tests/test_physics_stability.py",
+    "tests/test_physics_tandem.py",
+]
 
 [tool.coverage.run]
 branch = true

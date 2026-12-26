@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Mirror Core — changes of the level-0 physics that behave like the original
+#
+# mutation.yml fails when the changes that pass the tests are not exactly
+# these. A line enters only after a review shows that no input tells the
+# change from the original; the reason stands above it.
+
+# json.dumps refuses NaN and infinity for every false value of allow_nan, so
+# None behaves like False.
+scpn_mirror_core.physics.level0.xǁLevel0PhysicsRecordǁcanonical_bytes__mutmut_5

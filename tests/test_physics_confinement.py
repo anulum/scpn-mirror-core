@@ -98,5 +98,5 @@ def test_non_positive_inputs_are_refused(field: str) -> None:
         "collisional_regime": False,
     }
     values[field] = 0.0
-    with pytest.raises(DeviceConfigurationError, match=field):
+    with pytest.raises(DeviceConfigurationError, match=f"^{field}: "):
         confinement_scalings(**values)

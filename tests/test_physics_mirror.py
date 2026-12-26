@@ -34,11 +34,21 @@ def test_effective_ratio_follows_the_diamagnetic_form() -> None:
     }
 
 
-@pytest.mark.parametrize("beta", [-0.1, 1.0, 1.5, math.nan, math.inf])
+@pytest.mark.parametrize("beta", [math.nan, math.inf])
+def test_a_beta_that_is_no_finite_number_is_refused(beta: float) -> None:
+    """The refusal names the field first."""
+    with pytest.raises(DeviceConfigurationError, match=r"^midplane_beta: must be"):
+        require_midplane_beta(beta)
+
+
+@pytest.mark.parametrize("beta", [-0.1, 1.0, 1.5])
 def test_beta_outside_the_half_open_interval_is_refused(beta: float) -> None:
     """The diamagnetic ratio needs 0 <= beta < 1."""
-    with pytest.raises(DeviceConfigurationError, match="midplane_beta"):
+    with pytest.raises(DeviceConfigurationError) as refused:
         require_midplane_beta(beta)
+    assert str(refused.value) == (
+        f"midplane_beta: the diamagnetic mirror ratio needs 0 <= beta < 1, got {beta!r}"
+    )
 
 
 def test_zero_potential_reduces_to_the_configuration_loss_cone() -> None:
@@ -99,5 +109,5 @@ def test_invalid_boundary_inputs_are_refused(
     ratio: float, energy: float, drop: float, field: str
 ) -> None:
     """Ratio and energy are strictly positive; the drop is finite and non-negative."""
-    with pytest.raises(DeviceConfigurationError, match=field):
+    with pytest.raises(DeviceConfigurationError, match=f"^{field}: "):
         loss_boundary(ratio, 1.0, energy, drop)

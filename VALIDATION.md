@@ -79,6 +79,7 @@ verifies locally and in hosted CI.
 | `rust.yml` | native crate: advisories, licences, unused dependencies, every feature set on the oldest supported Rust, public interface, complete line and function coverage, Miri, cargo-careful, address sanitizer, the Kani proofs and mutation tests |
 | `compatibility.yml` | tests on Linux ARM64 with native parity, on CPython 3.14 without the interpreter lock and on the coming CPython |
 | `canary.yml` | weekly tests with the dependencies resolved to their lowest and newest versions |
+| `mutation.yml` | every changed operation, limit and message of the level-0 physics makes a test fail |
 | `pre-commit.yml` | exact pre-commit parity |
 | `codeql.yml` | Python code scanning |
 | `security-audit.yml` | secrets, dependency, licence, and workflow policy |
@@ -197,7 +198,10 @@ What is exercised, all under the 100 % statement-and-branch coverage gate
   nothing of the package. `tests/test_physics_reference.py` and
   `rust/tests/physics_reference.rs` read the same table and allow sixteen
   units in the last place. Mutation tests change every operation of the
-  native formulas; `rust.yml` fails when a change passes the tests.
+  formulas; `mutation.yml` (Python floor) and `rust.yml` (native crate)
+  fail when a change passes the tests. Changes that behave like the
+  original are listed with their reason in
+  [`tests/equivalent_mutants.txt`](tests/equivalent_mutants.txt).
 - **Benchmark**: `benchmarks/level0_physics.py` per the ecosystem
   benchmark standard; results in `docs/benchmarks.md` and the committed
   local artefact `benchmarks/results/level0_physics.local.json`.

@@ -115,7 +115,7 @@ def test_the_floor_meets_the_published_equation(line: str) -> None:
 
 
 def test_every_threshold_excludes_its_own_value() -> None:
-    """Two is not stabilised, ten is not adiabatic, zero has no hole energy."""
+    """Two is not stabilised, ten not adiabatic, zero has no hole, one no trapping."""
     _, _, gyroradius = ion_gyromotion(25.0, 2.0, 1.0, 0.86)
     criterion = flr_criterion(1.0, 1.0 / gyroradius, 25.0, 2.0, 1.0, 0.86)
     assert criterion.critical_mode_number == 2.0
@@ -128,6 +128,9 @@ def test_every_threshold_excludes_its_own_value() -> None:
     )
     assert hole.hole_denominator == 0.0
     assert hole.ambipolar_hole_energy_kev is None
+    boundary = loss_boundary(2.0, 1.0, 5.0, 5.0)
+    assert boundary.sine_squared == 1.0
+    assert boundary.no_trapped_region
 
 
 def test_the_table_is_the_one_of_the_equations(

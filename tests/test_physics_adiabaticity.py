@@ -71,7 +71,7 @@ def test_zero_fraction_is_not_applicable() -> None:
 @pytest.mark.parametrize("value", [-0.1, 1.1, math.nan, math.inf])
 def test_fractions_outside_the_unit_interval_are_refused(value: float) -> None:
     """The fraction lies in [0, 1]."""
-    with pytest.raises(DeviceConfigurationError, match="fraction"):
+    with pytest.raises(DeviceConfigurationError, match=r"^fraction: "):
         require_fraction("fraction", value)
 
 
@@ -96,5 +96,13 @@ def test_non_positive_inputs_are_refused(field: str) -> None:
         "field_t": 0.86,
     }
     values[field] = 0.0
-    with pytest.raises(DeviceConfigurationError, match=field):
+    with pytest.raises(DeviceConfigurationError, match=f"^{field}: "):
         adiabaticity(**values)
+
+
+def test_a_fraction_above_one_is_refused_by_name() -> None:
+    """The refusal names the argument of the model."""
+    with pytest.raises(
+        DeviceConfigurationError, match=r"^parallel_velocity_fraction: must lie in"
+    ):
+        adiabaticity(0.5, 1.5, 25.0, 2.0, 1.0, 0.86)

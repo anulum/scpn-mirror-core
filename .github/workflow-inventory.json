@@ -94,6 +94,15 @@
       "owner": "weekly tests against the lowest and the newest dependencies"
     },
     {
+      "file": "mutation.yml",
+      "kind": "standalone",
+      "category": 4,
+      "jobs": [
+        "physics"
+      ],
+      "owner": "mutation tests of the level-0 physics"
+    },
+    {
       "file": "pre-commit.yml",
       "kind": "standalone",
       "category": 2,

@@ -140,7 +140,7 @@ fn every_kernel_meets_the_published_equations() {
         }
         lines += 1;
     }
-    assert_eq!(lines, 18);
+    assert_eq!(lines, 20);
 }
 
 #[test]

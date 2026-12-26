@@ -80,11 +80,11 @@ def test_non_positive_inputs_are_refused(field: str) -> None:
         "field_t": 0.86,
     }
     values[field] = 0.0
-    with pytest.raises(DeviceConfigurationError, match=field):
+    with pytest.raises(DeviceConfigurationError, match=f"^{field}: "):
         flr_criterion(**values)
 
 
 def test_critical_mode_number_refuses_a_zero_gyroradius() -> None:
     """The gyroradius denominator is strictly positive."""
-    with pytest.raises(DeviceConfigurationError, match="ion_gyroradius_m"):
+    with pytest.raises(DeviceConfigurationError, match=r"^ion_gyroradius_m: "):
         critical_mode_number(0.1, 1.0, 0.0)

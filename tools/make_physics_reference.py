@@ -357,6 +357,7 @@ CASES: Final[tuple[tuple[Callable[..., tuple[Value, ...]], tuple[float, ...]], .
     (loss_boundary, (7.25, -2.0, 25.0, 5.5)),
     (loss_boundary, (7.25, -1.0, 2.5, 5.5)),
     (loss_boundary, (1.5, 1.0, 2.5, 5.5)),
+    (loss_boundary, (1.5, 1.0, 5.0, 5.5)),
     (collision_times, (3.0e19, 1.25, 25.0, 2.5, 1.0)),
     (collision_times, (2.5e20, 0.7, 60.0, 4.0, 2.0)),
     (confinement_scalings, (19.767, 1.5, 3.0e19, 1.25, 25.0, 2.5)),
@@ -377,6 +378,10 @@ CASES: Final[tuple[tuple[Callable[..., tuple[Value, ...]], tuple[float, ...]], .
     (
         tandem_confinement,
         (1.5, 9.0e19, 3.5e19, 12.0, 7.0, 4.0, 2.0, 3.2, 45.0, 0.35, 41.0, 0.7),
+    ),
+    (
+        tandem_confinement,
+        (2.5, 9.0e19, 3.5e19, 12.0, 7.0, 4.0, 2.0, 3.2, 45.0, 0.35, 41.0, 0.7),
     ),
 )
 

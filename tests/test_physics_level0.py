@@ -114,10 +114,26 @@ def test_tandem_record_carries_the_tandem_chain() -> None:
 
 def test_tandem_inputs_are_required_exactly_for_a_tandem() -> None:
     """Missing tandem inputs on a tandem, or present on another class, are refused."""
-    with pytest.raises(DeviceConfigurationError, match="requires the tandem inputs"):
+    with pytest.raises(DeviceConfigurationError) as missing:
         level0_physics(configuration("tandem_mirror"), inputs())
-    with pytest.raises(DeviceConfigurationError, match="carries no end plugs"):
+    assert str(missing.value) == (
+        "tandem: tandem_mirror requires the tandem inputs (plug density, "
+        "central ion temperature, plug electron potential)"
+    )
+    with pytest.raises(DeviceConfigurationError) as needless:
         level0_physics(configuration(), inputs(tandem=tandem_inputs()))
+    assert str(needless.value) == (
+        "tandem: simple_magnetic_mirror carries no end plugs; tandem "
+        "inputs must be None"
+    )
+
+
+def test_a_record_with_an_infinite_value_has_no_canonical_bytes() -> None:
+    """A finite input whose square overflows is reported, never written as JSON."""
+    record = level0_physics(configuration(), inputs(plasma_radius_m=1.0e200))
+    assert record.flr.critical_mode_number == math.inf
+    with pytest.raises(ValueError, match="Out of range float values"):
+        record.canonical_bytes()
 
 
 def test_inputs_record_and_validation() -> None:
@@ -148,16 +164,21 @@ def test_inputs_record_and_validation() -> None:
         "field_gradient_scale_length_m",
     ):
         overrides: dict[str, Any] = {field: 0.0}
-        with pytest.raises(DeviceConfigurationError, match=field):
+        with pytest.raises(DeviceConfigurationError, match=f"^{field}: "):
             dataclasses.replace(model, **overrides)
-    with pytest.raises(DeviceConfigurationError, match="midplane_beta"):
+    with pytest.raises(DeviceConfigurationError, match=r"^midplane_beta: "):
         dataclasses.replace(model, midplane_beta=1.0)
-    with pytest.raises(DeviceConfigurationError, match="potential_drop_kev"):
+    with pytest.raises(DeviceConfigurationError, match=r"^potential_drop_kev: "):
         dataclasses.replace(model, potential_drop_kev=-1.0)
-    with pytest.raises(DeviceConfigurationError, match="potential_drop_kev"):
+    with pytest.raises(DeviceConfigurationError, match=r"^potential_drop_kev: "):
         dataclasses.replace(model, potential_drop_kev=math.nan)
-    with pytest.raises(DeviceConfigurationError, match="parallel_velocity_fraction"):
+    with pytest.raises(
+        DeviceConfigurationError, match=r"^parallel_velocity_fraction: "
+    ):
         dataclasses.replace(model, parallel_velocity_fraction=1.5)
+    for drop in (0.0, 0.5):
+        changed = dataclasses.replace(model, potential_drop_kev=drop)
+        assert changed.potential_drop_kev == drop
     assert isinstance(model, ModelInputs)
 
 
@@ -171,7 +192,7 @@ def test_inputs_record_and_validation() -> None:
 )
 def test_tandem_inputs_are_validated(field: str) -> None:
     """Every tandem input is strictly positive."""
-    with pytest.raises(DeviceConfigurationError, match=field):
+    with pytest.raises(DeviceConfigurationError, match=f"^{field}: "):
         tandem_inputs(**{field: 0.0})
     assert set(tandem_inputs().to_record()) == {
         "plug_density_per_m3",

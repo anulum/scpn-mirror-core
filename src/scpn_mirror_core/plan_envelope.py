@@ -236,7 +236,7 @@ class PlanEnvelope:
             separators=(",", ":"),
             allow_nan=False,
         )
-        return (text + "\n").encode("utf-8")
+        return (text + "\n").encode()
 
     def digest_sha256(self) -> str:
         """Identify the exact envelope.
