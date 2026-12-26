@@ -107,18 +107,23 @@ def test_brand_directory_holds_exactly_the_pinned_marks() -> None:
     assert present == pinned
 
 
-def test_size_exemption_names_exactly_the_oversized_pinned_marks() -> None:
-    """The large-file hook exempts only pinned marks, and only those over its limit."""
+def test_size_exemption_names_exactly_the_oversized_files() -> None:
+    """The large-file hook exempts the marks over its limit and the CAD lock alone."""
     config = (REPO / ".pre-commit-config.yaml").read_text(encoding="utf-8")
     limit = re.search(r"--maxkb=(\d+)", config)
     assert limit is not None
-    exclude = re.search(r"^\s*exclude: '(\^docs/assets/[^']+)'$", config, re.MULTILINE)
+    exclude = re.search(
+        r"^\s*exclude: '(\^\(docs/assets/[^']+)'$", config, re.MULTILINE
+    )
     assert exclude is not None
     pattern = re.compile(exclude.group(1))
     limit_bytes = int(limit.group(1)) * 1024
     oversized = {path for path in MARKS if (REPO / path).stat().st_size > limit_bytes}
     assert oversized == SIZE_EXEMPT
     assert {path for path in MARKS if pattern.search(path)} == SIZE_EXEMPT
+    assert (REPO / "pylock.cad.toml").stat().st_size > limit_bytes
+    assert pattern.search("pylock.cad.toml")
+    assert not pattern.search("pylock.toml")
     assert not pattern.search("docs/assets/repo_header.png")
 
 

@@ -95,12 +95,14 @@ def test_every_job_starts_with_pinned_egress_hardening(
 
 
 def test_osv_scan_covers_every_lock() -> None:
-    """The OSV scan names every requirements lock of the repository."""
+    """The OSV scan names every Python lock of the repository."""
     runs = " ".join(step.get("run", "") for step in audit_steps())
     locks = sorted(path.name for path in REPO.glob("requirements-*.txt"))
     assert "osv-scanner" in runs
     for lock in locks:
         assert f"-L requirements.txt:{lock}" in runs, lock
+    for path in sorted(REPO.glob("pylock*.toml")):
+        assert f"-L {path.name}" in runs, path.name
 
 
 def test_osv_exceptions_mirror_pip_audit_and_expire() -> None:

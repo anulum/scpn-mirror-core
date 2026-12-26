@@ -7,7 +7,8 @@
 # SCPN Mirror Core — package and validation tooling configuration
 
 [build-system]
-requires = ["setuptools>=42", "wheel"]
+# The first setuptools that reads the licence expression and files of PEP 639.
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -16,6 +17,7 @@ description = "Device configuration model of the SCPN-MIRROR-CORE device family"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "AGPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE", "NOTICE.md", "LICENSES/*.txt"]
 dynamic = ["version"]
 # The shared kernel library is pinned to one commit object of its public
 # repository (no release exists yet); the same commit and the digest of its
@@ -34,6 +36,54 @@ dependencies = [
 # naming the same commit.
 [project.optional-dependencies]
 cad = ["scpn-reactor-kernels[cad] @ git+https://github.com/anulum/scpn-reactor-kernels.git@c83745c6011d9b0ea6c413cf0b7d607c724090e7"]
+
+# The tools of the gates, pinned exactly (PEP 735). `make lock` compiles each
+# group into its hash-locked requirements-*.txt; CI installs only those. The
+# test group alone runs the tests of the package, also on an interpreter that
+# the other tools do not support yet.
+[dependency-groups]
+test = [
+    "hypothesis==6.179.0",
+    "pytest-randomly==5.1.0",
+    "pytest==9.2.0",
+]
+dev = [
+    { include-group = "test" },
+    "bandit==1.9.4",
+    "basedpyright==1.40.3",
+    "coverage==7.18.0",
+    "deptry==0.25.1",
+    "griffelib==2.5.0",
+    "import-linter==2.18",
+    "mkdocs-material==9.8.3",
+    "mkdocs==1.6.1",
+    "mypy==2.5.0",
+    "pre-commit==4.7.0",
+    "pydoclint==0.12.1",
+    "pytest-cov==7.1.0",
+    "PyYAML==6.0.5",
+    "reuse==6.3.0",
+    "ruff==0.17.8",
+    "towncrier==26.9.0",
+    "typeguard==4.7.0",
+    "types-PyYAML==6.0.12.20261226",
+    "uv==0.14.0",
+    "vulture==2.16",
+]
+# setuptools and wheel build this package and the kernel library's source
+# archive without build isolation (the README's hash-locked installation).
+# maturin builds the native crate and the kernel library's native module.
+build = [
+    "maturin==1.17.1",
+    "setuptools==84.2.1",
+    "wheel==0.48.0",
+]
+# The tools of the security audit and the dependency inventory.
+audit = [
+    "cyclonedx-bom==9.0.2",
+    "pip-audit==2.10.1",
+    "reuse==6.3.0",
+]
 
 [tool.setuptools.dynamic]
 version = { attr = "scpn_mirror_core.__version__" }

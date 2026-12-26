@@ -59,6 +59,7 @@ jobs:
           pip-audit --ignore-vuln GHSA-rr9w-vmjp-9cg9 --disable-pip -r requirements-cad.txt
           pip-audit --disable-pip -r requirements-build.txt
           pip-audit --disable-pip -r requirements-audit.txt
+          pip-audit --disable-pip -r requirements-test.txt
       - name: Licensing compliance
         run: reuse lint
       - name: Workflow policy lint
@@ -75,6 +76,9 @@ jobs:
           -L .github/web-checks/package-lock.json
           -L rust/Cargo.lock
           -L requirements.txt:requirements-kernels.txt
+          -L requirements.txt:requirements-test.txt
+          -L pylock.toml
+          -L pylock.cad.toml
       - name: Repository Semgrep policy (local rules, no network)
         run: >-
           docker run --rm --network none --read-only --tmpfs /tmp:rw,size=256m

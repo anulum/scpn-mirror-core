@@ -23,7 +23,8 @@ repos:
       - id: check-added-large-files
         args: ['--maxkb=320']
         # Owner-supplied marks over the limit; tests/test_brand_marks.py pins their bytes.
-        exclude: '^docs/assets/(anulum_logo\.png|brand/anulum_aaa_transparent\.png)$'
+        # The generated CAD lock lists every archive of its packages with a digest.
+        exclude: '^(docs/assets/(anulum_logo\.png|brand/anulum_aaa_transparent\.png)|pylock\.cad\.toml)$'
       - id: detect-private-key
       - id: end-of-file-fixer
         exclude: '^LICENSES/'
