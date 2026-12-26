@@ -229,8 +229,8 @@ max-statements = 54
 # (scope of FBT001)
 "tests/test_observability_transformations.py" = ["FBT001"]
 # preflight executes fixed argument vectors of repository gates without a
-# shell and without untrusted input (scope of S603/S607)
-"tools/preflight.py" = ["S603", "S607"]
+# shell and without untrusted input (scope of S603)
+"tools/preflight.py" = ["S603"]
 # the benchmark records the commit with a fixed git argument vector resolved
 # through shutil.which, without a shell and without untrusted input
 "benchmarks/level0_physics.py" = ["S603"]
@@ -265,6 +265,77 @@ include = ["src", "tools", "tests", "benchmarks", "conftest.py"]
 extraPaths = ["tools", "src"]
 pythonVersion = "3.13"
 typeCheckingMode = "standard"
+
+# Import contracts. A module may import from a lower layer only, a module of
+# the same layer never; a new module without a layer is a failure.
+[tool.importlinter]
+root_package = "scpn_mirror_core"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "The plan envelope and the models stand on the configuration"
+type = "layers"
+containers = ["scpn_mirror_core"]
+exhaustive = true
+layers = [
+    "plan_envelope",
+    "geometry | observability | physics",
+    "configuration",
+    "parameters",
+    "errors",
+]
+
+[[tool.importlinter.contracts]]
+name = "The level-0 record stands on the single models and those on the numerics"
+type = "layers"
+containers = ["scpn_mirror_core.physics"]
+exhaustive = true
+layers = [
+    "level0",
+    "adiabaticity | confinement | tandem",
+    "collisions | mirror | stability",
+    "numerics",
+]
+
+[[tool.importlinter.contracts]]
+name = "The export stands on the CAD model and the CAD model on the 3D model"
+type = "layers"
+containers = ["scpn_mirror_core.geometry"]
+exhaustive = true
+layers = ["export", "cad", "model", "device | profile"]
+
+# The B-rep kernel is reached through the shared kernel library alone, so the
+# package works without it. The neighbours of the ecosystem are bound by data.
+[[tool.importlinter.contracts]]
+name = "No CAD back-end and no neighbouring repository is imported directly"
+type = "forbidden"
+source_modules = ["scpn_mirror_core"]
+forbidden_modules = [
+    "OCP",
+    "cadquery",
+    "gmsh",
+    "scpn_control",
+    "scpn_fusion",
+    "scpn_phase_orchestrator",
+    "scpn_studio",
+]
+allow_indirect_imports = true
+
+# Every import of the package is declared and every declared dependency used.
+[tool.deptry]
+known_first_party = ["scpn_mirror_core"]
+
+# Bandit runs beside the S rules of ruff. The two rules below report every use
+# of the subprocess module, also with a fixed argument vector and no shell,
+# which is the only form this repository uses; the rules on shells, partial
+# paths and untrusted input stay active.
+[tool.bandit]
+skips = ["B404", "B603"]
+
+# A report for a review: VALIDATION.md records the decision on every finding.
+[tool.vulture]
+paths = ["src", "tools", "benchmarks"]
+min_confidence = 60
 
 # Docstrings agree with their signatures. The types stay in the annotations
 # alone, and "Raises" also names exceptions that a called function raises.

@@ -9,7 +9,7 @@
 VENV := .venv/bin
 PYTHON := $(VENV)/python
 
-.PHONY: venv lock lint typecheck test validate rust docs site links accessibility changelog preflight
+.PHONY: venv lock lint dead-code typecheck test validate rust docs site links accessibility changelog preflight
 
 venv:
 	python3 -m venv .venv
@@ -49,6 +49,13 @@ lint:
 	$(VENV)/ruff check .
 	$(VENV)/ruff format --check .
 	$(VENV)/pydoclint src tools tests benchmarks conftest.py
+	$(VENV)/bandit -q -c pyproject.toml -r src tools benchmarks
+	$(VENV)/lint-imports --no-cache --no-logo
+	$(VENV)/deptry src
+
+# A report for a review, not a gate; status 3 means that it lists findings.
+dead-code:
+	$(VENV)/vulture || test "$$?" -eq 3
 
 typecheck:
 	$(VENV)/mypy --strict src tools tests benchmarks conftest.py

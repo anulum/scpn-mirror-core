@@ -96,6 +96,24 @@ repos:
         entry: .venv/bin/ruff format --check --force-exclude
         language: system
         types: [python]
+      - id: bandit
+        name: bandit security rules
+        entry: .venv/bin/bandit -q -c pyproject.toml -r src tools benchmarks
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: import-contracts
+        name: import contracts
+        entry: .venv/bin/lint-imports --no-cache --no-logo
+        language: system
+        pass_filenames: false
+        files: ^(src/.*\.py|pyproject\.toml)$
+      - id: declared-dependencies
+        name: declared dependencies
+        entry: .venv/bin/deptry src
+        language: system
+        pass_filenames: false
+        files: ^(src/.*\.py|pyproject\.toml)$
       - id: mypy-strict
         name: mypy strict
         entry: .venv/bin/mypy --strict src tools tests benchmarks conftest.py

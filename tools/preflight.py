@@ -8,7 +8,8 @@
 
 """Run every local gate of this repository and fail closed on any defect.
 
-The gate plan mirrors ``VALIDATION.md``: lint, formatting, strict typing,
+The gate plan mirrors ``VALIDATION.md``: lint, formatting, security rules,
+import contracts, declared dependencies, strict typing,
 tests with complete statement and branch coverage, the reactor-domain
 validator (with the portfolio map cross-check when the canonical map is
 present), descriptor and inventory drift checks, REUSE licensing lint,
@@ -23,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 from collections.abc import Iterable
@@ -109,10 +111,13 @@ def git_markdown_files(root: Path) -> list[Path] | None:
         ignored trees are not; ``None`` when ``root`` is not a git work
         tree or git cannot run.
     """
+    git = shutil.which("git")
+    if git is None:
+        return None
     try:
         completed = subprocess.run(
             [
-                "git",
+                git,
                 "ls-files",
                 "-z",
                 "--cached",
@@ -262,6 +267,21 @@ def build_gate_plan(
     return [
         ("ruff-check", [str(bin_dir / "ruff"), "check", "."]),
         ("ruff-format", [str(bin_dir / "ruff"), "format", "--check", "."]),
+        (
+            "bandit",
+            [
+                str(bin_dir / "bandit"),
+                "-q",
+                "-c",
+                "pyproject.toml",
+                "-r",
+                "src",
+                "tools",
+                "benchmarks",
+            ],
+        ),
+        ("imports", [str(bin_dir / "lint-imports"), "--no-cache", "--no-logo"]),
+        ("dependencies", [str(bin_dir / "deptry"), "src"]),
         (
             "mypy",
             [

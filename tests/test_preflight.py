@@ -130,6 +130,11 @@ def test_git_listing_is_absent_outside_a_work_tree(tmp_path: Path) -> None:
     assert git_markdown_files(tmp_path) is None
 
 
+def test_git_listing_is_absent_for_a_missing_root(tmp_path: Path) -> None:
+    """A root that does not exist gives no listing, and no exception."""
+    assert git_markdown_files(tmp_path / "absent") is None
+
+
 def test_git_listing_is_absent_when_git_cannot_run(tmp_path: Path) -> None:
     """In a process that finds no git the gate falls back instead of passing."""
     (tmp_path / "README.md").write_text("[gone](missing.md)", encoding="utf-8")
@@ -199,6 +204,9 @@ def test_gate_plan_covers_every_validation_surface(tmp_path: Path) -> None:
     assert names == [
         "ruff-check",
         "ruff-format",
+        "bandit",
+        "imports",
+        "dependencies",
         "mypy",
         "basedpyright",
         "pydoclint",
