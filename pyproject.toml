@@ -360,7 +360,10 @@ skip-checking-raises = true
 # The examples in the docstrings and in the tutorials run as tests.
 testpaths = ["tests", "src", "docs/tutorials"]
 addopts = "-q --strict-markers --doctest-modules --doctest-glob=docs/tutorials/*.md"
-markers = ["cad: needs the optional CAD back-end"]
+markers = [
+    "cad: needs the optional CAD back-end",
+    "ill_typed: passes a value that the annotation forbids, to see it refused",
+]
 filterwarnings = ["error"]
 
 [tool.coverage.run]

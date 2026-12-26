@@ -63,6 +63,7 @@ typecheck:
 
 test:
 	$(VENV)/pytest -q --cov=src --cov=tools --cov-branch --cov-fail-under=100
+	$(VENV)/pytest -q -m "not cad and not ill_typed" --typeguard-packages=scpn_mirror_core --typeguard-collection-check-strategy=ALL_ITEMS
 
 validate:
 	$(PYTHON) tools/validate_reactor_domain.py reactor-domain.json

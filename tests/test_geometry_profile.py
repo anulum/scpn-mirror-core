@@ -67,6 +67,7 @@ def test_a_profile_shorter_than_the_minimum_is_refused() -> None:
         require_field_profile("field_profile", ())
 
 
+@pytest.mark.ill_typed
 def test_a_sample_that_is_not_a_pair_is_refused() -> None:
     """The rejection names the offending index.
 

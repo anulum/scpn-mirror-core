@@ -16,6 +16,7 @@ local sequence checks exactly the source roots CI checks.
 
 from __future__ import annotations
 
+import shlex
 from pathlib import Path
 from typing import Any
 
@@ -65,7 +66,7 @@ def ci_gate_commands(workflow_texts: list[str]) -> set[str]:
                 run = step.get("run")
                 if not isinstance(run, str) or "\n" in run.strip():
                     continue
-                words = run.split()
+                words = shlex.split(run)
                 if words[0] in GATE_TOOLS and "pip" not in words:
                     commands.add(" ".join(words))
     return commands
@@ -96,7 +97,7 @@ def make_target_commands(makefile_text: str, targets: tuple[str, ...]) -> set[st
         if current in targets and line.startswith("\t"):
             recipe = line.strip()
             recipe = recipe.replace("$(PYTHON)", "python").replace("$(VENV)/", "")
-            commands.add(" ".join(recipe.split()))
+            commands.add(" ".join(shlex.split(recipe)))
     return commands
 
 
@@ -138,11 +139,12 @@ def part_of_suite(command: str) -> bool:
     Returns
     -------
     bool
-        ``True`` for the plain suite, named test files or a marker selection.
+        ``True`` for the plain suite, named test files or a marker selection;
+        a selection that checks the annotations is a gate of its own.
     """
-    return command == "pytest -q" or command.startswith(
-        ("pytest -q tests/", "pytest -q -m ")
-    )
+    if command.startswith("pytest -q -m "):
+        return "--typeguard-packages" not in command
+    return command == "pytest -q" or command.startswith("pytest -q tests/")
 
 
 def uncovered(reference: set[str], local: set[str]) -> set[str]:
@@ -191,6 +193,7 @@ def test_reference_cohort_covers_every_source_root() -> None:
     assert "lint-imports --no-cache --no-logo" in reference
     assert "deptry src" in reference
     assert "python tools/check_api_changes.py" in reference
+    assert any("--typeguard-packages=scpn_mirror_core" in line for line in reference)
 
 
 def test_make_targets_run_every_hosted_gate() -> None:
