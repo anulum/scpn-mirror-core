@@ -59,8 +59,8 @@ review of 2026-12-26 decided on these findings:
 
 ## Workflow gates
 
-Definitions are present in-repository; they run on the hosted platform
-only once a remote exists under separate owner authority.
+The workflows run on GitHub with every push to `main` and with every pull
+request; the audits and the dependency canary also run on a schedule.
 
 The hosted surface is modular: `ci.yml` is a coordinator that carries
 only trigger policy, three reusable-workflow calls, and one stable
