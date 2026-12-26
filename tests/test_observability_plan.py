@@ -192,7 +192,10 @@ def test_plan_rejects_planned_and_deferred_overlap() -> None:
 
 def test_plan_rejects_incomplete_coverage() -> None:
     """Every applicable candidate must be planned or deferred."""
-    with pytest.raises(DiagnosticPlanError, match="missing="):
+    with pytest.raises(
+        DiagnosticPlanError,
+        match=r"missing=\['model\.synthetic_oscillator_coordinate'\], unknown=\[\]$",
+    ):
         DiagnosticPlan(
             identifier="mirror_reference_plan",
             binding=CATALOGUE_BINDING,

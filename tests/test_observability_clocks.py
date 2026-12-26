@@ -265,7 +265,9 @@ def test_plan_rejects_clock_in_two_domains() -> None:
         member_clock_identifiers=("clk_shot",),
         scope="x",
     )
-    with pytest.raises(DiagnosticPlanError, match="more than one domain"):
+    with pytest.raises(
+        DiagnosticPlanError, match="'clk_shot' belongs to more than one domain"
+    ):
         plan_with(clock_topology=_topology(first, second))
 
 
@@ -461,6 +463,20 @@ def test_relation_rejects_bad_bounds(value: float) -> None:
             mapping_state="unmapped",
             evidence_claimed=False,
         )
+
+
+def test_a_relation_may_declare_that_nothing_is_uncertain() -> None:
+    """Zero is an allowed bound: an identical clock has no offset."""
+    relation = ClockRelation(
+        child_identifier="clk_shot",
+        parent_identifier="clk_facility",
+        max_offset_s=0.0,
+        uncertainty_s=0.0,
+        method="x",
+        mapping_state="unmapped",
+        evidence_claimed=False,
+    )
+    assert (relation.max_offset_s, relation.uncertainty_s) == (0.0, 0.0)
 
 
 def test_relation_rejects_empty_method() -> None:

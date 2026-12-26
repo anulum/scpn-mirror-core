@@ -14,6 +14,7 @@ any real machine.
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 from collections.abc import Callable
@@ -98,14 +99,33 @@ def test_consistency_report_clean_and_findings() -> None:
     assert synthetic_configuration().consistency_report() == ()
     shallow = synthetic_configuration(b_max_t=1.25)
     findings = shallow.consistency_report()
-    assert len(findings) == 1
-    assert "loss cone" in findings[0].message
+    assert [finding.field for finding in findings] == ["field.b_max_t"]
+    assert findings[0].message == (
+        "loss-cone fraction 0.553 exceeds one half; the majority of an isotropic "
+        "distribution is born in the loss cone"
+    )
     weak_gdm = synthetic_configuration(
         "gas_dynamic_mirror", b_max_t=5.0, collisional_regime=True
     )
     findings = weak_gdm.consistency_report()
-    assert len(findings) == 1
-    assert "gas-dynamic" in findings[0].message
+    assert [finding.field for finding in findings] == ["field.b_max_t"]
+    assert findings[0].message == (
+        "mirror ratio 5.00 is below the gas-dynamic regime bound 10"
+    )
+
+
+def test_a_value_at_the_limit_draws_no_finding() -> None:
+    """Exactly one half of the losses and exactly ratio ten are in the regime."""
+    half = dataclasses.replace(
+        synthetic_configuration(), field=MirrorField(b_max_t=4.0, b_min_t=3.0)
+    )
+    assert half.field.loss_cone_fraction() == 0.5
+    assert half.consistency_report() == ()
+    dynamic = synthetic_configuration(
+        "gas_dynamic_mirror", b_max_t=10.0, collisional_regime=True
+    )
+    assert dynamic.field.mirror_ratio == 10.0
+    assert dynamic.consistency_report() == ()
 
 
 def test_canonical_round_trip_and_digest() -> None:

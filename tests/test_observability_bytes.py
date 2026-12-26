@@ -310,7 +310,9 @@ def test_parser_rejects_unknown_entry_members(section: str) -> None:
     """Unknown members inside nested entries are rejected."""
     record = synthetic_plan().to_record()
     record[section][0]["surprise"] = 1
-    with pytest.raises(DiagnosticPlanError, match="unknown members"):
+    with pytest.raises(
+        DiagnosticPlanError, match=rf"^{section}\[\]: unknown members \['surprise'\]$"
+    ):
         plan_from_record(record)
 
 
@@ -318,7 +320,9 @@ def test_parser_rejects_unknown_deferral_members() -> None:
     """Unknown members inside a deferral entry are rejected."""
     record = synthetic_plan().to_record()
     record["deferrals"] = [{"candidate_id": "x", "reason": "y", "z": 1}]
-    with pytest.raises(DiagnosticPlanError, match="unknown members"):
+    with pytest.raises(
+        DiagnosticPlanError, match=r"^deferrals\[\]: unknown members \['z'\]$"
+    ):
         plan_from_record(record)
 
 
@@ -339,11 +343,14 @@ def test_bytes_parser_rejects_non_canonical_document() -> None:
         plan_from_bytes(pretty)
 
 
-def test_parser_rejects_non_integer_element_count() -> None:
-    """A non-integer element count is rejected by the parser."""
+@pytest.mark.parametrize("value", ["many", 1.0, True, None])
+def test_parser_rejects_non_integer_element_count(value: object) -> None:
+    """Text, a float, a truth value and nothing are no element count."""
     record = synthetic_plan().to_record()
-    record["channels"][0]["element_count"] = "many"
-    with pytest.raises(DiagnosticPlanError, match="must be an integer"):
+    record["channels"][0]["element_count"] = value
+    with pytest.raises(
+        DiagnosticPlanError, match=r"^element_count: must be an integer"
+    ):
         plan_from_record(record)
 
 

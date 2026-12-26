@@ -202,12 +202,19 @@ def test_channel_rejects_nyquist_violation() -> None:
         derived_channel(sample_rate_hz=1.0e4)
 
 
+def test_a_cyclic_channel_may_have_a_band_below_one_hertz() -> None:
+    """The band only has to be positive; slow oscillations are allowed."""
+    assert derived_channel(max_signal_frequency_hz=0.5).max_signal_frequency_hz == 0.5
+
+
 def test_channel_rejects_evidence_key_mismatch() -> None:
     """Missing and extra evidence slots are both rejected."""
     bindings = dict(DERIVED_BINDINGS)
     del bindings["mode_identity"]
     bindings["surprise"] = "x"
-    with pytest.raises(DiagnosticPlanError, match=r"missing=.*extra="):
+    with pytest.raises(
+        DiagnosticPlanError, match=r"missing=\['mode_identity'\].*extra=\['surprise'\]"
+    ):
         derived_channel(evidence_bindings=bindings)
 
 
