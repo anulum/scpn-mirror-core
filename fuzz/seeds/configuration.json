@@ -1,0 +1,1 @@
+{"collisional_regime":false,"field":{"b_max_t":10.0,"b_min_t":1.0},"identifier":"simple_magnetic_mirror","layout":{"central_cell_length_m":5.0,"end_plug_cell_count":0},"registry":{"digest_sha256":"0000000000000000000000000000000000000000000000000000000000000000","version":"1.0.0"}}

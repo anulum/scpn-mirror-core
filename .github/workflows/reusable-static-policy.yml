@@ -41,7 +41,7 @@ jobs:
       - name: Ruff format
         run: ruff format --check .
       - name: Docstrings agree with signatures
-        run: pydoclint src tools tests benchmarks conftest.py
+        run: pydoclint src tools fuzz tests benchmarks conftest.py
       - name: Bandit security rules
         run: bandit -q -c pyproject.toml -r src tools benchmarks
       - name: Import contracts
@@ -51,7 +51,7 @@ jobs:
       - name: Dead-code report (reviewed in VALIDATION.md, never a removal)
         run: vulture || test "$?" -eq 3
       - name: Mypy strict
-        run: mypy --strict src tools tests benchmarks conftest.py
+        run: mypy --strict src tools fuzz tests benchmarks conftest.py
       - name: Second type checker
         run: basedpyright
       - name: Reactor domain manifest

@@ -182,12 +182,12 @@ def _ci_reference() -> set[str]:
 def test_reference_cohort_covers_every_source_root() -> None:
     """The hosted cohort types every Python root and measures src and tools."""
     reference = _ci_reference()
-    assert "mypy --strict src tools tests benchmarks conftest.py" in reference
+    assert "mypy --strict src tools fuzz tests benchmarks conftest.py" in reference
     assert (
         "pytest -q --cov=src --cov=tools --cov-branch --cov-fail-under=100" in reference
     )
     assert "python tools/audit_workflows.py" in reference
-    assert "pydoclint src tools tests benchmarks conftest.py" in reference
+    assert "pydoclint src tools fuzz tests benchmarks conftest.py" in reference
     assert "basedpyright" in reference
     assert "bandit -q -c pyproject.toml -r src tools benchmarks" in reference
     assert "lint-imports --no-cache --no-logo" in reference
@@ -214,7 +214,7 @@ def test_preflight_runs_every_hosted_gate() -> None:
     ("before", "after"),
     [
         (
-            "mypy --strict src tools tests benchmarks conftest.py",
+            "mypy --strict src tools fuzz tests benchmarks conftest.py",
             "mypy --strict tools tests",
         ),
         ("--cov=src --cov=tools", "--cov=tools"),

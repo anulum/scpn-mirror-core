@@ -6,12 +6,13 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Mirror Core — pytest import path configuration
 
-"""Make the ``tools`` modules and ``src`` package importable in tests."""
+"""Make the modules of ``tools`` and ``fuzz`` and the package importable in tests."""
 
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "fuzz"))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))

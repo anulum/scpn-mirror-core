@@ -40,3 +40,6 @@ dist/
 rust/target/
 rust/mutants.out*/
 mutants/
+/crash-*
+/timeout-*
+/oom-*

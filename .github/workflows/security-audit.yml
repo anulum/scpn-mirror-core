@@ -59,6 +59,7 @@ jobs:
           pip-audit --ignore-vuln GHSA-rr9w-vmjp-9cg9 --disable-pip -r requirements-cad.txt
           pip-audit --disable-pip -r requirements-build.txt
           pip-audit --disable-pip -r requirements-audit.txt
+          pip-audit --disable-pip -r requirements-fuzz.txt
           pip-audit --disable-pip -r requirements-test.txt
       - name: Licensing compliance
         run: reuse lint
@@ -73,6 +74,7 @@ jobs:
           -L requirements.txt:requirements-build.txt
           -L requirements.txt:requirements-cad.txt
           -L requirements.txt:requirements-dev.txt
+          -L requirements.txt:requirements-fuzz.txt
           -L .github/web-checks/package-lock.json
           -L rust/Cargo.lock
           -L requirements.txt:requirements-kernels.txt

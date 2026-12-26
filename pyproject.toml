@@ -67,6 +67,7 @@ dev = [
     "ruff==0.17.8",
     "towncrier==26.9.0",
     "typeguard==4.7.0",
+    "types-atheris==3.1.0.20261119",
     "types-PyYAML==6.0.12.20261226",
     "uv==0.14.0",
     "vulture==2.16",
@@ -85,6 +86,9 @@ audit = [
     "pip-audit==2.10.1",
     "reuse==6.3.0",
 ]
+# The fuzzer has wheels for CPython up to 3.14 on Linux x86-64 only, so it
+# stays out of the development toolchain.
+fuzz = ["atheris==3.1.0"]
 
 [tool.setuptools.dynamic]
 version = { attr = "scpn_mirror_core.__version__" }
@@ -234,6 +238,9 @@ max-statements = 54
 # boolean is the case under test rather than a flag a caller might confuse
 # (scope of FBT001)
 "tests/test_observability_transformations.py" = ["FBT001"]
+# the fuzzer's changes must repeat from their seed; they protect nothing (scope
+# of S311)
+"fuzz/documents.py" = ["S311"]
 # preflight executes fixed argument vectors of repository gates without a
 # shell and without untrusted input (scope of S603)
 "tools/preflight.py" = ["S603"]
@@ -264,12 +271,12 @@ strict = true
 python_version = "3.13"
 warn_unreachable = true
 pretty = true
-mypy_path = ["tools", "src", "tests"]
+mypy_path = ["tools", "src", "tests", "fuzz"]
 
 # The second type checker beside mypy; it finds the tools as pytest does.
 [tool.basedpyright]
-include = ["src", "tools", "tests", "benchmarks", "conftest.py"]
-extraPaths = ["tools", "src"]
+include = ["src", "tools", "fuzz", "tests", "benchmarks", "conftest.py"]
+extraPaths = ["tools", "src", "fuzz"]
 pythonVersion = "3.13"
 typeCheckingMode = "standard"
 

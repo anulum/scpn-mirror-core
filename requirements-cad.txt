@@ -3226,6 +3226,12 @@ typeguard==4.7.0 \
     # via
     #   -c requirements-dev.txt
     #   scpn-mirror-core (pyproject.toml:dev)
+types-atheris==3.1.0.20261119 \
+    --hash=sha256:5ca523a7e61511ef49bd67e4f54d7c635e33f547b3d91bf7dda974448b07421f \
+    --hash=sha256:7de40ccce1c8f58aa15615356e4c24f7e8e0b6db65c607c67fbe2e4fb3d8af26
+    # via
+    #   -c requirements-dev.txt
+    #   scpn-mirror-core (pyproject.toml:dev)
 types-pyyaml==6.0.12.20261226 \
     --hash=sha256:2d7464f60c2ebd63502e8498f3d5dd04c5eb36b22bf2610855ca9a73ed5809c3 \
     --hash=sha256:bc72ae110960900c6538e9c1e734d8a79f322479984ed85a1dbd4e0198da20b1

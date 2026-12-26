@@ -19,11 +19,11 @@ followed by the evidence record of each implemented capability.
 | --- | --- | --- |
 | Lint | `ruff check .` | all Python under `src/`, `tools/`, and `tests/` |
 | Format | `ruff format --check .` | same scope |
-| Docstrings | `pydoclint src tools tests benchmarks conftest.py` | every documented parameter agrees with its signature |
+| Docstrings | `pydoclint src tools fuzz tests benchmarks conftest.py` | every documented parameter agrees with its signature |
 | Security rules | `bandit -q -c pyproject.toml -r src tools benchmarks` | every rule except the two that report each use of `subprocess` with a fixed argument vector |
 | Import contracts | `lint-imports --no-cache --no-logo` | layers of the package, of its physics and of its geometry; no direct import of the CAD back-end or of a neighbouring repository |
 | Declared dependencies | `deptry src` | every import is declared and every declared dependency is used |
-| Typing | `mypy --strict src tools tests benchmarks conftest.py` | zero errors, strict mode |
+| Typing | `mypy --strict src tools fuzz tests benchmarks conftest.py` | zero errors, strict mode |
 | Second type checker | `basedpyright` | zero errors on the same files |
 | Tests + coverage | `pytest -q --cov=src --cov=tools --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of `src/` and `tools/`, in random order, with warnings as errors; the examples of the docstrings and of `docs/tutorials/` run with them |
 | Runtime types | `pytest -q -m "not cad and not ill_typed" --typeguard-packages=scpn_mirror_core --typeguard-collection-check-strategy=ALL_ITEMS` | every annotation of the package holds in the tests; a test that passes a wrong type on purpose carries the marker `ill_typed`; CI checks the CAD tests in the same way |
@@ -79,6 +79,7 @@ verifies locally and in hosted CI.
 | `rust.yml` | native crate: advisories, licences, unused dependencies, every feature set on the oldest supported Rust, public interface, complete line and function coverage, Miri, cargo-careful, address sanitizer, the Kani proofs and mutation tests |
 | `compatibility.yml` | tests on Linux ARM64 with native parity, on CPython 3.14 without the interpreter lock and on the coming CPython |
 | `canary.yml` | weekly tests with the dependencies resolved to their lowest and newest versions |
+| `fuzz.yml` | changed documents fed to the four public parsers for a minute, and for half an hour every week |
 | `mutation.yml` | every changed operation, limit and message of the level-0 physics makes a test fail |
 | `pre-commit.yml` | exact pre-commit parity |
 | `codeql.yml` | Python code scanning |

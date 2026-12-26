@@ -116,7 +116,7 @@ repos:
         files: ^(src/.*\.py|pyproject\.toml)$
       - id: mypy-strict
         name: mypy strict
-        entry: .venv/bin/mypy --strict src tools tests benchmarks conftest.py
+        entry: .venv/bin/mypy --strict src tools fuzz tests benchmarks conftest.py
         language: system
         pass_filenames: false
         types: [python]
