@@ -162,6 +162,11 @@ def throat_field_t(profile: FieldProfile) -> float:
     float
         ``max B`` over the samples, which is the throat field of the
         declared profile.
+
+    Examples
+    --------
+    >>> throat_field_t(((-1.0, 8.0), (0.0, 0.5), (1.0, 8.0)))
+    8.0
     """
     return max(strength for _, strength in profile)
 
@@ -196,6 +201,13 @@ def flux_tube_profile(
     DeviceGeometryError
         If the resulting profile violates the library's profile contract
         (the library's message is preserved).
+
+    Examples
+    --------
+    A field sixteen times higher narrows the tube to a quarter.
+
+    >>> flux_tube_profile(((-1.0, 8.0), (0.0, 0.5), (1.0, 8.0)), 0.05, 0.5)
+    ((-1.0, 0.0125), (0.0, 0.05), (1.0, 0.0125))
     """
     samples = tuple(
         (height, midplane_plasma_radius_m * math.sqrt(reference_field_t / strength))

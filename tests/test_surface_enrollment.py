@@ -105,6 +105,11 @@ SURFACES: tuple[Surface, ...] = (
         ("docs-links", "site", "vale", "typos", "reuse"),
     ),
     Surface(
+        "tutorials",
+        ("docs/tutorials/*.md",),
+        ("pytest", "docs-links", "site", "vale", "typos", "reuse"),
+    ),
+    Surface(
         "documentation-site",
         ("mkdocs.yml", "docs/llms.txt", "docs/assets/stylesheets/*.css"),
         ("site", "links", "accessibility", "documentation-site"),

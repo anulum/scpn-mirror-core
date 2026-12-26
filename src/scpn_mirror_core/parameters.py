@@ -71,6 +71,16 @@ def require_positive(name: str, value: float) -> float:
     ------
     DeviceConfigurationError
         If ``value`` is non-finite or not strictly positive.
+
+    Examples
+    --------
+    >>> require_positive("central_cell_length_m", 5.0)
+    5.0
+    >>> require_positive("central_cell_length_m", 0.0)
+    Traceback (most recent call last):
+        ...
+    scpn_mirror_core.errors.DeviceConfigurationError: central_cell_length_m: \
+must be strictly positive, got 0.0
     """
     require_finite(name, value)
     if value <= 0.0:
@@ -142,6 +152,12 @@ class MirrorField:
             the fraction of an isotropic distribution born inside the
             loss cone; a consistency instrument, not a confinement
             claim.
+
+        Examples
+        --------
+        >>> field = MirrorField(b_max_t=4.0, b_min_t=3.0)
+        >>> field.loss_cone_fraction()
+        0.5
         """
         return 1.0 - math.sqrt(1.0 - 1.0 / self.mirror_ratio)
 

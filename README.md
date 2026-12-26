@@ -194,7 +194,9 @@ diamagnetic ratio 12.50 at beta 0.36
 ```
 
 `tests/test_readme_quick_start.py` runs this example and compares its output
-with the text above.
+with the text above. The tutorial
+[`docs/tutorials/simple-mirror.md`](docs/tutorials/simple-mirror.md) continues
+from here to the complete level-0 record.
 
 ## Architecture
 

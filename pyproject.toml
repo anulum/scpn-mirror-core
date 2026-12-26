@@ -351,8 +351,9 @@ skip-checking-raises = true
 
 # pytest-randomly shuffles the order of every run; a warning is a failure.
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-q --strict-markers"
+# The examples in the docstrings and in the tutorials run as tests.
+testpaths = ["tests", "src", "docs/tutorials"]
+addopts = "-q --strict-markers --doctest-modules --doctest-glob=docs/tutorials/*.md"
 markers = ["cad: needs the optional CAD back-end"]
 filterwarnings = ["error"]
 

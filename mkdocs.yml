@@ -30,6 +30,7 @@ extra_css:
 plugins: []
 nav:
   - Overview: index.md
+  - "Tutorial: a simple mirror": tutorials/simple-mirror.md
   - "Architecture": ARCHITECTURE.md
   - "CONTROL adapter specification": CONTROL_ADAPTER_SPECIFICATION.md
   - "Device 3D model contract": DEVICE_3D_MODEL_CONTRACT.md

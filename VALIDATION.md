@@ -25,7 +25,7 @@ followed by the evidence record of each implemented capability.
 | Declared dependencies | `deptry src` | every import is declared and every declared dependency is used |
 | Typing | `mypy --strict src tools tests benchmarks conftest.py` | zero errors, strict mode |
 | Second type checker | `basedpyright` | zero errors on the same files |
-| Tests + coverage | `pytest -q --cov=src --cov=tools --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of `src/` and `tools/`, in random order, with warnings as errors |
+| Tests + coverage | `pytest -q --cov=src --cov=tools --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of `src/` and `tools/`, in random order, with warnings as errors; the examples of the docstrings and of `docs/tutorials/` run with them |
 | Domain manifest | `python3 tools/validate_reactor_domain.py reactor-domain.json` | schema, registry version/digest, exact configuration set, capability inventory shape and ceiling rule, safety boundary |
 | Studio descriptor | `python3 tools/derive_studio_descriptor.py --check` | committed descriptor byte-identical to a fresh derivation |
 | Capability inventory | `python3 tools/generate_capability_inventory.py --check` | committed inventory byte-identical to a fresh generation |

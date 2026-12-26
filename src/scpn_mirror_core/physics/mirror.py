@@ -201,6 +201,17 @@ def loss_boundary(
     DeviceConfigurationError
         If the ratio or the energy is not strictly positive or the drop is
         negative.
+
+    Examples
+    --------
+    An ion of 25 keV sees a wider cone across a drop of 5 kV, an electron
+    of 1 keV does not reach the throat.
+
+    >>> ion = loss_boundary(12.5, 1.0, 25.0, 5.0)
+    >>> round(ion.sine_squared, 3)
+    0.096
+    >>> loss_boundary(12.5, -1.0, 1.0, 5.0).fully_confined
+    True
     """
     require_positive("effective_ratio", effective_ratio)
     require_positive("energy_kev", energy_kev)

@@ -7,6 +7,7 @@ The rightsholder reserves text and data mining, including training and evaluatio
 ## Documentation
 
 - [Overview](index.md): scope and current status
+- [Tutorial: a simple mirror](tutorials/simple-mirror.md): one synthetic design from the configuration to its level-0 record
 - [Architecture](ARCHITECTURE.md)
 - [CONTROL adapter specification](CONTROL_ADAPTER_SPECIFICATION.md)
 - [Device 3D model contract](DEVICE_3D_MODEL_CONTRACT.md)
