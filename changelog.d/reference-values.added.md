@@ -1,0 +1,14 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-or-later
+Commercial license available
+© Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+© Code 2020–2026 Miroslav Šotek. All rights reserved.
+ORCID: 0009-0009-3560-0851
+Contact: www.anulum.li | protoscience@anulum.li
+SCPN Mirror Core — change fragment
+-->
+
+The level-0 physics is compared with reference values that `tools/make_physics_reference.py`
+computes from the published equations with sixty decimal digits, in the Python floor and in the
+native crate. Mutation tests change every operation of the native formulas; each change makes a
+test fail.

@@ -116,3 +116,26 @@ jobs:
       - name: Prove every harness
         working-directory: rust
         run: cargo kani
+  mutants:
+    name: Mutation tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pin the Rust toolchain
+        run: |
+          rustup toolchain install 1.98.0 --profile minimal
+          rustup default 1.98.0
+      - name: Install the mutation tool
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
+        with:
+          tool: cargo-mutants@27.1.0
+      - name: Every change of a formula makes a test fail
+        working-directory: rust
+        run: cargo mutants --jobs 2 --no-shuffle --colors never

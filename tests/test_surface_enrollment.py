@@ -76,6 +76,9 @@ SURFACES: tuple[Surface, ...] = (
             "rust/deny.toml",
             "rust/pyproject.toml",
             "rust/src/*.rs",
+            "rust/tests/*.rs",
+            "rust/tests/*.txt",
+            "rust/.cargo/mutants.toml",
         ),
         (
             "cargo-fmt",
@@ -87,6 +90,7 @@ SURFACES: tuple[Surface, ...] = (
             "rust-coverage",
             "miri",
             "kani",
+            "cargo-mutants",
         ),
     ),
     Surface(

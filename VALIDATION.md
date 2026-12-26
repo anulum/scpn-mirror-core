@@ -76,7 +76,7 @@ verifies locally and in hosted CI.
 | `reusable-static-policy.yml` | lint, format, typing, domain policy, workflow guard |
 | `reusable-tests.yml` | tests with complete statement and branch coverage |
 | `reusable-package.yml` | wheel build and installed-wheel checks in clean base and CAD environments |
-| `rust.yml` | native crate: advisories, licences, unused dependencies, every feature set on the oldest supported Rust, public interface, complete line and function coverage, Miri, cargo-careful, address sanitizer and the Kani proofs |
+| `rust.yml` | native crate: advisories, licences, unused dependencies, every feature set on the oldest supported Rust, public interface, complete line and function coverage, Miri, cargo-careful, address sanitizer, the Kani proofs and mutation tests |
 | `compatibility.yml` | tests on Linux ARM64 with native parity, on CPython 3.14 without the interpreter lock and on the coming CPython |
 | `canary.yml` | weekly tests with the dependencies resolved to their lowest and newest versions |
 | `pre-commit.yml` | exact pre-commit parity |
@@ -192,6 +192,12 @@ What is exercised, all under the 100 % statement-and-branch coverage gate
   patterns over a 72-point grid of models 1–3 plus the FLR, adiabaticity
   (including the not-applicable branch) and tandem (including the absent
   hole energy) inputs, and the refusal paths of the bindings.
+- **Reference values**: `tools/make_physics_reference.py` evaluates the
+  published equations a second time with sixty decimal digits and imports
+  nothing of the package. `tests/test_physics_reference.py` and
+  `rust/tests/physics_reference.rs` read the same table and allow sixteen
+  units in the last place. Mutation tests change every operation of the
+  native formulas; `rust.yml` fails when a change passes the tests.
 - **Benchmark**: `benchmarks/level0_physics.py` per the ecosystem
   benchmark standard; results in `docs/benchmarks.md` and the committed
   local artefact `benchmarks/results/level0_physics.local.json`.

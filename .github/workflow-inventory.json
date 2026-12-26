@@ -68,9 +68,10 @@
       "jobs": [
         "policy",
         "dynamic",
-        "proofs"
+        "proofs",
+        "mutants"
       ],
-      "owner": "dependency policy, coverage, sanitizers and proofs of the native crate"
+      "owner": "dependency policy, coverage, sanitizers, proofs and mutation tests of the native crate"
     },
     {
       "file": "compatibility.yml",
