@@ -68,7 +68,7 @@ implementation, solver seam, federation, release) is added.
 | Adding a capability or claim without evidence | validator requires every capability to carry an allowed maturity and a committed evidence pointer, and keeps the claims inventory empty until a claims contract exists |
 | Malformed or ambiguous document fed to a public parser | strict UTF-8 JSON; NaN and infinity literals, duplicate members, non-canonical bytes and nesting deeper than the decoder can follow are rejected by all four parsers with the package's error types; every field is validated before an object exists; property tests (`tests/test_parser_properties.py`) and the fuzzer (`fuzz/fuzz_documents.py`, `fuzz.yml`) check that no other exception escapes |
 | An export writing where it should not | the export functions write only to the path their caller passes; no path is derived from document content |
-| Re-pinning the SPO registry silently | validator fails on version/digest mismatch against the manifest's recorded values (and against the portfolio map when present) |
+| Re-pinning the SPO registry silently | the validator keeps the project, its configurations and the registry release as reviewed constants; it refuses every other release, a published one included, in every checkout, and a release record with other bytes; a portfolio map, when present, has to agree with the same constants |
 | Treating review-only semantics or a Studio request as an actuator command | `spo_semantic_profile.actionable` is `false`; adapter specification defines no actuation verb; machine-protection statement is a required manifest field the validator enforces |
 | Workflow tampering towards write authority | no release workflow exists and no job may write repository contents; the Scorecard job's `security-events` and `id-token` permissions only publish its result; permissions are empty at top level; `tools/audit_workflows.py` fails on any action not pinned to a 40-hex commit and on drift from `.github/workflow-inventory.json` |
 | Dependency substitution | exact version pins with sha256 digests for every locked distribution; the kernel library is pinned by commit and archive digest; dependency updates land only through the full gate sequence |
@@ -87,8 +87,12 @@ gate fails or cannot run — a missing tool is a failed gate, not a pass.
 
 - The ecosystem cross-check against the portfolio map runs only where the
   canonical map file is present (the local canonical checkout); a standalone
-  checkout validates manifest-internal truth only. Accepted: the map is not
-  distributed with the repository by design.
+  checkout compares the manifest with the constants of the validator and with
+  the release record. Accepted: the map is not distributed with the repository
+  by design.
+- A change that rewrites the constants of the validator, the release record and
+  the manifest together passes in a standalone checkout. The control is the
+  review of that change.
 - Licence-text files and generated JSON carry no in-file provenance header
   (format constraints); REUSE.toml annotations close this gap.
 - No cryptographic signing of the manifest exists yet; digest pinning covers

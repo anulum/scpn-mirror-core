@@ -163,6 +163,11 @@ SURFACES: tuple[Surface, ...] = (
         ("reactor-domain", "studio-descriptor", "capability-inventory"),
     ),
     Surface(
+        "registry-release",
+        ("tools/data/spo-registry-release.json",),
+        ("reactor-domain", "pytest", "reuse"),
+    ),
+    Surface(
         "workflows",
         (".github/workflows/*.yml", ".github/workflow-inventory.json"),
         ("workflows", "actionlint", "pre-commit"),
@@ -212,6 +217,7 @@ SURFACES: tuple[Surface, ...] = (
             "benchmarks/results/*.json.license",
             "studio/*.json.license",
             "tests/data/*.json.license",
+            "tools/data/*.json.license",
         ),
         ("file-ownership", "reuse"),
     ),

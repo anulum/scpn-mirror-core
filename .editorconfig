@@ -22,6 +22,10 @@ max_line_length = 88
 [*.{yml,yaml,json,toml,cff}]
 indent_size = 2
 
+# The registry record ends without a newline; its digest covers every byte.
+[tools/data/spo-registry-release.json]
+insert_final_newline = false
+
 [Makefile]
 indent_style = tab
 

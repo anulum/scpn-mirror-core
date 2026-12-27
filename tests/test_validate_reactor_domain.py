@@ -631,8 +631,8 @@ def test_rf_kl_non_list_exclusions_fail_closed(tmp_path: Path) -> None:
     assert any("shared-kernel exclusion" in finding for finding in findings)
 
 
-def test_rf_kl_pending_registry_selection_is_portable(tmp_path: Path) -> None:
-    """Every family validator accepts an exactly matching pending registry pin."""
+def test_rf_kl_pending_registry_selection_grants_nothing(tmp_path: Path) -> None:
+    """A matching pending pin does not replace the release the map selects here."""
     manifest = load_json_object(MANIFEST)
     machine_map = _rf_kl_map(manifest)
     machine_map["source_registry"] = {
@@ -645,7 +645,9 @@ def test_rf_kl_pending_registry_selection_is_portable(tmp_path: Path) -> None:
     }
     path = tmp_path / "pending-map.json"
     path.write_text(json.dumps(machine_map), encoding="utf-8")
-    assert validate_manifest(MANIFEST, path) == []
+    findings = validate_manifest(MANIFEST, path)
+    assert any("!= map '0.0.0'" in finding for finding in findings), findings
+    assert any("digest does not match" in finding for finding in findings), findings
 
 
 def test_rf_kl_map_topology_defects_fail_closed(tmp_path: Path) -> None:

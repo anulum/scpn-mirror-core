@@ -15,15 +15,22 @@ state, no adapter implementation, empty solver seams), the per-state
 capability rules (empty at ``architecture_only``; the ratified item shape
 with resolvable evidence pointers and the ADR 0002 ceiling rule at every
 implemented state), the review-only SPO profile, the no-direct-actuation
-adapter boundary, and the machine-protection final-veto declaration. With
-``--map`` it additionally proves exact agreement with the portfolio machine
-map: project membership, the assigned configuration set, and the pinned
-source-registry version and digest.
+adapter boundary, and the machine-protection final-veto declaration.
+
+The project, its configurations and the one registry release it uses are
+constants of this module, set by review. The manifest has to agree with them,
+and so has the release record in ``tools/data``, which is found beside this
+file and not beside the manifest. With ``--map`` the portfolio machine map has
+to agree with them too: project membership, the assigned configuration set,
+and the block and the pair of version and digest that the release comes from.
+Neither the manifest nor the map can select another release.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import re
 import sys
 from pathlib import Path
@@ -46,6 +53,34 @@ EVIDENCE_STATES: Final = (
 #: The registry in https://github.com/anulum/scpn-phase-orchestrator, from the
 #: root of that repository.
 SPO_REGISTRY_SOURCE: Final = "src/scpn_phase_orchestrator/reactor_semantics/registry.py"
+#: The receiver of the registry release: this project and the configurations
+#: that are assigned to it, in order.
+RECEIVER_PROJECT: Final = "SCPN-MIRROR-CORE"
+RECEIVER_CONFIGURATIONS: Final = (
+    "gas_dynamic_mirror",
+    "simple_magnetic_mirror",
+    "tandem_mirror",
+)
+#: Version and digest of the one release that this project uses, and the block
+#: of the family map that carries it.
+RECEIVER_RELEASE: Final = (
+    "1.0.0",
+    "786d9542ce76c56dd7748fa948b17efed6c073525e527ce90e6d5e29a2d00090",
+)
+RECEIVER_MAP_BLOCK: Final = "source_registry"
+#: The other published releases, each with the reason why it is wrong here.
+#: They are refused like every other pair; a mix-up gets its own finding.
+OTHER_RELEASES: Final = {
+    (
+        "1.1.0",
+        "6741f25892d81b24aa621ee4f56b5e785e8323eca6ccf9d9009ce2c8e53f4912",
+    ): "only SCPN-LATTICE-FUSION-CORE and SCPN-MUON-FUSION-CORE use it",
+}
+#: The canonical record of the release, one line of JSON without a final
+#: newline. Its SHA-256 is the digest above.
+RELEASE_RECORD: Final = (
+    Path(__file__).resolve().parent / "data" / "spo-registry-release.json"
+)
 HEX_DIGEST: Final = re.compile(r"^[0-9a-f]{64}$")
 IDENTIFIER: Final = re.compile(r"^[a-z][a-z0-9_]*$")
 #: Namespaced registry extension identifier (``namespace.part:name``), the
@@ -334,10 +369,12 @@ def _validate_excluded_domains(manifest: dict[str, Any], findings: list[str]) ->
                 )
 
 
-def _validate_registry_pin(
-    manifest: dict[str, Any], findings: list[str]
-) -> tuple[str | None, str | None]:
-    """Validate the SPO registry pin and return ``(version, digest)``.
+def _validate_registry_pin(manifest: dict[str, Any], findings: list[str]) -> None:
+    """Require the one registry release that this project uses.
+
+    Version and digest count as one pair: a mixed pair names no release. A
+    release that other projects use is told apart from a pair that does not
+    exist, and both are refused.
 
     Parameters
     ----------
@@ -345,11 +382,6 @@ def _validate_registry_pin(
         Decoded manifest object.
     findings
         Mutable finding sink.
-
-    Returns
-    -------
-    tuple of (str or None, str or None)
-        Declared registry version and digest where valid.
     """
     version = _require_string(manifest, "spo_registry.version", findings)
     digest = _require_string(manifest, "spo_registry.digest_sha256", findings)
@@ -361,7 +393,91 @@ def _validate_registry_pin(
     source = _require_string(manifest, "spo_registry.source_path", findings)
     if source is not None and source != SPO_REGISTRY_SOURCE:
         findings.append(f"spo_registry.source_path: must be {SPO_REGISTRY_SOURCE}")
-    return version, digest
+    if version is None or digest is None or (version, digest) == RECEIVER_RELEASE:
+        return
+    reason = OTHER_RELEASES.get((version, digest))
+    if reason is None:
+        findings.append(
+            f"spo_registry: unrecognised pair: version {version!r} with digest "
+            f"{digest} is no published release"
+        )
+    else:
+        findings.append(
+            f"spo_registry: wrong receiver: release {version} is not for "
+            f"{RECEIVER_PROJECT}: {reason}"
+        )
+
+
+def release_configurations(record: Path) -> frozenset[str]:
+    """Return the configuration identifiers of the release in a record.
+
+    The digest covers every byte, so the content of an accepted record is the
+    reviewed one and is not checked a second time. An alias of the registry is
+    not an identifier.
+
+    Parameters
+    ----------
+    record
+        File with the canonical record of the release.
+
+    Returns
+    -------
+    frozenset[str]
+        The canonical configuration identifiers.
+
+    Raises
+    ------
+    OSError
+        If the file cannot be read.
+    ValueError
+        If the file holds other bytes than the reviewed release.
+    """
+    raw = record.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != RECEIVER_RELEASE[1]:
+        raise ValueError(
+            f"{record}: digest {digest} is not the one of the reviewed release "
+            f"{RECEIVER_RELEASE[0]}"
+        )
+    return frozenset(item["identifier"] for item in json.loads(raw)["configurations"])
+
+
+def _validate_receiver(
+    manifest: dict[str, Any],
+    configurations: list[str],
+    record: Path,
+    findings: list[str],
+) -> None:
+    """Require this project, its assigned configurations and their membership.
+
+    Parameters
+    ----------
+    manifest
+        Decoded manifest object.
+    configurations
+        Declared configuration identifiers.
+    record
+        File with the canonical record of the release.
+    findings
+        Mutable finding sink.
+    """
+    if manifest.get("project") != RECEIVER_PROJECT:
+        findings.append(f"project: must be {RECEIVER_PROJECT!r}")
+    if configurations != list(RECEIVER_CONFIGURATIONS):
+        findings.append(
+            f"configurations: must be exactly {list(RECEIVER_CONFIGURATIONS)!r}, "
+            "the ones assigned to this project"
+        )
+    try:
+        members = release_configurations(record)
+    except (OSError, ValueError) as exc:
+        findings.append(f"registry record: {exc}")
+        return
+    unknown = sorted(set(configurations) - members)
+    if unknown:
+        findings.append(
+            f"configurations: {unknown!r} not in registry release {RECEIVER_RELEASE[0]}"
+        )
 
 
 def _kernel_owner_exclusions(manifest: dict[str, Any]) -> list[Any]:
@@ -476,25 +592,62 @@ def _validate_map_topology(
     return planned, existing, shared, assignments
 
 
-def _cross_check_map(
-    manifest: dict[str, Any],
-    map_path: Path,
-    configurations: list[str],
-    registry: tuple[str | None, str | None],
-    findings: list[str],
-) -> None:
-    """Prove exact agreement with the portfolio machine map.
+def _receiver_map_block(
+    machine_map: dict[str, Any], assignments: dict[str, Any], findings: list[str]
+) -> str:
+    """Return the block of the map that carries the release of this project.
+
+    The extension block names the extension configurations, which are the
+    assigned identifiers with a namespace, and each of their owners once. Every
+    other device takes its release from the source registry.
 
     Parameters
     ----------
-    manifest
-        Decoded manifest object.
+    machine_map
+        Decoded machine map.
+    assignments
+        Owner of every configuration identifier.
+    findings
+        Mutable finding sink.
+
+    Returns
+    -------
+    str
+        Name of the block.
+    """
+    extension = machine_map.get("pending_registry_extension")
+    if extension is None:
+        return "source_registry"
+    if not isinstance(extension, dict):
+        findings.append("map: pending_registry_extension must be an object")
+        return "source_registry"
+    identifiers = sorted(name for name in assignments if ":" in name)
+    if extension.get("extension_identifiers") != identifiers:
+        findings.append(f"map: extension_identifiers must be {identifiers!r}")
+    owners = sorted({str(assignments[name]) for name in identifiers})
+    consumers = extension.get("consumers_pinning_this_release")
+    if not isinstance(consumers, list):
+        consumers = []
+    if sorted(str(name) for name in consumers) != owners:
+        findings.append(
+            "map: consumers_pinning_this_release must name each owner of an "
+            f"extension once: {owners!r}"
+        )
+    if RECEIVER_PROJECT in consumers:
+        return "pending_registry_extension"
+    return "source_registry"
+
+
+def _cross_check_map(map_path: Path, findings: list[str]) -> None:
+    """Prove that the portfolio machine map agrees with the reviewed constants.
+
+    The manifest is compared with the same constants, so a map and a manifest
+    that were changed together are both refused.
+
+    Parameters
+    ----------
     map_path
         Canonical machine map location.
-    configurations
-        Declared configuration identifiers.
-    registry
-        Declared ``(version, digest)`` registry pin.
     findings
         Mutable finding sink.
     """
@@ -504,39 +657,39 @@ def _cross_check_map(
         findings.append(f"map: cannot load {map_path}: {exc}")
         return
     planned, existing, _, assignments = _validate_map_topology(machine_map, findings)
-    project = manifest.get("project")
-    if project not in [*planned, *existing]:
-        findings.append(f"map: project {project!r} is not a mapped repository")
+    if RECEIVER_PROJECT not in [*planned, *existing]:
+        findings.append(f"map: project {RECEIVER_PROJECT!r} is not a mapped repository")
         return
+    own = list(RECEIVER_CONFIGURATIONS)
     assigned = sorted(
-        identifier for identifier, owner in assignments.items() if owner == project
+        identifier
+        for identifier, owner in assignments.items()
+        if owner == RECEIVER_PROJECT
     )
-    if configurations != assigned:
+    if own != assigned:
+        findings.append(f"map: configurations {own!r} != assigned {assigned!r}")
+    block = _receiver_map_block(machine_map, assignments, findings)
+    if block != RECEIVER_MAP_BLOCK:
         findings.append(
-            f"map: configurations {configurations!r} != assigned {assigned!r}"
+            f"map: the release of {RECEIVER_PROJECT} must come from "
+            f"{RECEIVER_MAP_BLOCK}, not from {block}"
         )
-    source = machine_map.get("source_registry", {})
-    pending = machine_map.get("pending_registry_extension")
-    version, digest = registry
-    if (
-        version is not None
-        and isinstance(pending, dict)
-        and version == pending.get("version")
-        and version != source.get("version")
-    ):
-        # The manifest pins a registry release that the group has prepared
-        # and the map carries as pending; the pin must equal the prepared
-        # digest exactly (the fleet re-pins once SPO lands the release).
-        source = pending
-    if version is not None and version != source.get("version"):
+    release = machine_map.get(block)
+    if not isinstance(release, dict):
+        findings.append(f"map: {block} must be an object")
+        return
+    version, digest = RECEIVER_RELEASE
+    if release.get("version") != version:
         findings.append(
-            f"map: registry version {version!r} != map {source.get('version')!r}"
+            f"map: registry version {version!r} != map {release.get('version')!r}"
         )
-    if digest is not None and digest != source.get("digest_sha256"):
+    if release.get("digest_sha256") != digest:
         findings.append("map: registry digest does not match the machine map")
 
 
-def validate_manifest(manifest_path: Path, map_path: Path | None) -> list[str]:
+def validate_manifest(
+    manifest_path: Path, map_path: Path | None, *, record: Path = RELEASE_RECORD
+) -> list[str]:
     """Validate one reactor-domain manifest and return the findings.
 
     Parameters
@@ -545,6 +698,10 @@ def validate_manifest(manifest_path: Path, map_path: Path | None) -> list[str]:
         Manifest file to validate.
     map_path
         Optional canonical machine map for the ecosystem cross-check.
+    record
+        File with the canonical record of the registry release. Only the
+        reviewed bytes are accepted, so another place cannot select another
+        release.
 
     Returns
     -------
@@ -585,11 +742,12 @@ def validate_manifest(manifest_path: Path, map_path: Path | None) -> list[str]:
         findings.append("owned_domains: must be a non-empty list")
     _validate_excluded_domains(manifest, findings)
     configurations = _validate_configurations(manifest, findings)
-    registry = _validate_registry_pin(manifest, findings)
+    _validate_receiver(manifest, configurations, record, findings)
+    _validate_registry_pin(manifest, findings)
     _validate_safety(manifest, findings)
     _validate_kernel_library(manifest, findings)
     if map_path is not None:
-        _cross_check_map(manifest, map_path, configurations, registry, findings)
+        _cross_check_map(map_path, findings)
     return findings
 
 

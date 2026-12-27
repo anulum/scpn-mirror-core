@@ -27,7 +27,8 @@ repos:
         exclude: '^(docs/assets/(anulum_logo\.png|brand/anulum_aaa_transparent\.png)|pylock\.cad\.toml)$'
       - id: detect-private-key
       - id: end-of-file-fixer
-        exclude: '^LICENSES/'
+        # The registry record ends without a newline; its digest covers every byte.
+        exclude: '^(LICENSES/|tools/data/spo-registry-release\.json$)'
       - id: trailing-whitespace
         exclude: '^LICENSES/'
   - repo: https://github.com/gitleaks/gitleaks
@@ -125,7 +126,7 @@ repos:
         entry: .venv/bin/python tools/validate_reactor_domain.py reactor-domain.json
         language: system
         pass_filenames: false
-        files: ^(reactor-domain\.json|tools/validate_reactor_domain\.py)$
+        files: ^(reactor-domain\.json|tools/(validate_reactor_domain\.py|data/spo-registry-release\.json))$
       - id: studio-descriptor-drift
         name: studio descriptor drift check
         entry: .venv/bin/python tools/derive_studio_descriptor.py --check

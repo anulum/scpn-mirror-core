@@ -99,6 +99,7 @@ SCPN-CONTROL ──admitted ControlAction──► independent machine protectio
 | `docs/THREAT_MODEL.md` | assets, trust boundaries, misuse paths |
 | `docs/adr/0001-repository-boundary.md` | boundary decision record |
 | `tools/` | validators, derivation tools, preflight orchestrator |
+| `tools/data/spo-registry-release.json` | canonical record of the registry release that this repository uses |
 | `tests/` | statement- and branch-complete tests for `tools/` |
 | `.github/workflows/` | read-only CI definitions (no publication) |
 
@@ -113,7 +114,10 @@ SCPN-CONTROL ──admitted ControlAction──► independent machine protectio
   `786d9542ce76c56dd7748fa948b17efed6c073525e527ce90e6d5e29a2d00090`.
   `spo_registry.source_path` is the path of the registry in its repository,
   <https://github.com/anulum/scpn-phase-orchestrator>; the digest is the one
-  of the canonical registry record, not of the file.
+  of the canonical registry record, not of the file. The record is
+  `tools/data/spo-registry-release.json`. The validator keeps the project, its
+  configurations and the release as reviewed constants and refuses every other
+  selection, with and without the portfolio map (`VALIDATION.md`).
 
 ## What would change this architecture
 

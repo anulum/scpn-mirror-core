@@ -27,7 +27,7 @@ followed by the evidence record of each implemented capability.
 | Second type checker | `basedpyright` | zero errors on the same files |
 | Tests + coverage | `pytest -q --cov=src --cov=tools --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of `src/` and `tools/`, in random order, with warnings as errors; the examples of the docstrings and of `docs/tutorials/` run with them |
 | Runtime types | `pytest -q -m "not cad and not ill_typed" --typeguard-packages=scpn_mirror_core --typeguard-collection-check-strategy=ALL_ITEMS` | every annotation of the package holds in the tests; a test that passes a wrong type on purpose carries the marker `ill_typed`; CI checks the CAD tests in the same way |
-| Domain manifest | `python3 tools/validate_reactor_domain.py reactor-domain.json` | schema, registry version/digest, exact configuration set, capability inventory shape and ceiling rule, safety boundary |
+| Domain manifest | `python3 tools/validate_reactor_domain.py reactor-domain.json` | schema, the project, configurations and registry release of this repository, capability inventory shape and ceiling rule, safety boundary |
 | Studio descriptor | `python3 tools/derive_studio_descriptor.py --check` | committed descriptor byte-identical to a fresh derivation |
 | Capability inventory | `python3 tools/generate_capability_inventory.py --check` | committed inventory byte-identical to a fresh generation |
 | Public API | `python3 tools/check_api_changes.py` | no removed name, moved, removed or newly required parameter or changed default against `origin/main` (in CI the commit before the change) unless a `changed` or `removed` fragment names it |
@@ -56,6 +56,75 @@ review of 2026-12-26 decided on these findings:
 | `DeviceConfiguration.consistency_report`, `DiagnosticPlan.consistency_report` | kept: public methods for the caller (ADR 0002), covered by the tests |
 | `DeviceModelCAD.faceted_meshes` | kept: public field with the meshes that the facet evidence is computed from |
 | `FrameKind.MACHINE_CARTESIAN`, `SignalRole.AUXILIARY` | kept: values a declared plan may carry, read from a record by value |
+
+### Registry release of the domain manifest
+
+`reactor-domain.json` names one release of the reactor registry of SCPN Phase
+Orchestrator (SPO) by version and digest. Which release and which
+configurations belong to this repository is fixed by review, as constants in
+`tools/validate_reactor_domain.py`. The manifest, the release record and, with
+`--map`, the portfolio map have to agree with these constants; none of them
+can select another release. The check needs no network, no map and no installed
+registry package, and it finds the record beside the tool, whatever folder it
+is started from.
+
+The record is `tools/data/spo-registry-release.json`:
+
+| Property | Value |
+| --- | --- |
+| Release | `1.0.0`, SHA-256 `786d9542ce76c56dd7748fa948b17efed6c073525e527ce90e6d5e29a2d00090` over the bytes of the file |
+| Content | the canonical registry record: 32 configurations, and four aliases, which are not configuration identifiers |
+| Origin | <https://github.com/anulum/scpn-phase-orchestrator>, `src/scpn_phase_orchestrator/reactor_semantics/registry.py` at commit `e43be147c6c6210f10d27e38ffb9f7bb92a44178` |
+| Licence | AGPL-3.0-or-later, same owner as this repository; ownership record beside the file |
+
+The file is one line without a final newline, as the registry encodes the
+record that it digests; hooks and editors leave its end alone.
+
+| Finding | Meaning |
+| --- | --- |
+| `registry record:` | the record is absent, unreadable or has other bytes |
+| `spo_registry: unrecognised pair` | version and digest together are no published release |
+| `spo_registry: wrong receiver` | a published release that this repository does not use |
+| `spo_registry.source_path:` | not the path of the registry in its repository |
+| `project:`, `configurations:` | another project, or not exactly the assigned configurations in order; a name that the release does not contain is reported as well |
+| `map:` | the portfolio map is absent, malformed or disagrees with the constants |
+
+A new release is taken over in one reviewed change, after the owners of the
+registry and of the portfolio map have agreed to it:
+
+1. With the registry package importable, write the record from its public
+   lookup:
+
+   ```python
+   import hashlib
+   import json
+   from pathlib import Path
+
+   from scpn_phase_orchestrator.reactor_semantics import (
+       resolve_reactor_registry_release,
+   )
+
+   version = "1.0.0"
+   digest = "786d9542ce76c56dd7748fa948b17efed6c073525e527ce90e6d5e29a2d00090"
+   release = resolve_reactor_registry_release(version, digest)
+   record = json.dumps(
+       release.to_record(),
+       ensure_ascii=False,
+       allow_nan=False,
+       sort_keys=True,
+       separators=(",", ":"),
+   ).encode("utf-8")
+   assert hashlib.sha256(record).hexdigest() == digest
+   Path("tools/data/spo-registry-release.json").write_bytes(record)
+   ```
+
+2. Change the constants of the validator, the values in
+   `tests/test_registry_release.py` and the pair in `reactor-domain.json`.
+3. Renew what carries the digest of the manifest: the Studio descriptor and
+   the capability inventory with `--write`, and the recorded plan envelopes.
+4. Change every other place that names the release. `git grep` with the old
+   digest finds them in the code, its tests and examples and the documents,
+   this table included.
 
 ## Workflow gates
 

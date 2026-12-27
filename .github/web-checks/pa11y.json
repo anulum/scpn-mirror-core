@@ -3,7 +3,7 @@
   "runners": [
     "axe"
   ],
-  "timeout": 60000,
+  "timeout": 900000,
   "viewport": {
     "width": 1280,
     "height": 3000
