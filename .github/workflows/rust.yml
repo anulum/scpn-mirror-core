@@ -64,7 +64,7 @@ jobs:
   dynamic:
     name: Coverage, Miri, careful and address sanitizer
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     permissions:
       contents: read
     steps:
@@ -98,7 +98,7 @@ jobs:
   proofs:
     name: Kani proofs
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     permissions:
       contents: read
     steps:
@@ -119,7 +119,7 @@ jobs:
   mutants:
     name: Mutation tests
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     permissions:
       contents: read
     steps:

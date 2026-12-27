@@ -380,6 +380,7 @@ filterwarnings = ["error"]
 source_paths = ["src/"]
 only_mutate = ["src/scpn_mirror_core/physics/*"]
 also_copy = ["conftest.py", "tools", "rust/tests"]
+timeout_constant = 40.0 # ends a change that hangs after ten minutes, never a slow machine
 pytest_add_cli_args = ["-p", "no:cacheprovider", "-p", "no:randomly"]
 pytest_add_cli_args_test_selection = [
     "tests/test_physics_adiabaticity.py",

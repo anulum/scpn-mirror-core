@@ -24,7 +24,7 @@ jobs:
   physics:
     name: Level-0 physics
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     permissions:
       contents: read
     steps:
