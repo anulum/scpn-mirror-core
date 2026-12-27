@@ -242,7 +242,7 @@ def test_monorepo_map_path_finds_the_map_in_an_ancestor(tmp_path: Path) -> None:
     map_file = monorepo / MAP_FILE
     map_file.parent.mkdir(parents=True)
     map_file.write_text("{}", encoding="utf-8")
-    repository = monorepo / "03_CODE" / "GROUP" / "REPO"
+    repository = monorepo / "code" / "GROUP" / "REPO"
     repository.mkdir(parents=True)
     assert monorepo_map_path(repository) == map_file
 

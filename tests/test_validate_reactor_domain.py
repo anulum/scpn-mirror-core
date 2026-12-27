@@ -110,6 +110,16 @@ def test_missing_manifest_is_one_finding(tmp_path: Path) -> None:
             },
             "64 lowercase hexadecimal",
         ),
+        (
+            {
+                "spo_registry": {
+                    "version": "1.0.0",
+                    "digest_sha256": "0" * 64,
+                    "source_path": "checkouts/registry.py",
+                }
+            },
+            "spo_registry.source_path: must be src/scpn_phase_orchestrator/",
+        ),
         ({"spo_semantic_profile": "review"}, "spo_semantic_profile: missing"),
         (
             {

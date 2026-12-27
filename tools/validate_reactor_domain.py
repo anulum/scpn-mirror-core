@@ -43,6 +43,9 @@ EVIDENCE_STATES: Final = (
     "experiment_correlated",
     "control_research_ready",
 )
+#: The registry in https://github.com/anulum/scpn-phase-orchestrator, from the
+#: root of that repository.
+SPO_REGISTRY_SOURCE: Final = "src/scpn_phase_orchestrator/reactor_semantics/registry.py"
 HEX_DIGEST: Final = re.compile(r"^[0-9a-f]{64}$")
 IDENTIFIER: Final = re.compile(r"^[a-z][a-z0-9_]*$")
 #: Namespaced registry extension identifier (``namespace.part:name``), the
@@ -355,7 +358,9 @@ def _validate_registry_pin(
             "spo_registry.digest_sha256: must be 64 lowercase hexadecimal characters"
         )
         digest = None
-    _require_string(manifest, "spo_registry.source_path", findings)
+    source = _require_string(manifest, "spo_registry.source_path", findings)
+    if source is not None and source != SPO_REGISTRY_SOURCE:
+        findings.append(f"spo_registry.source_path: must be {SPO_REGISTRY_SOURCE}")
     return version, digest
 
 
