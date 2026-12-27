@@ -19,9 +19,22 @@ use scpn_mirror_native::tandem::tandem_confinement;
 /// Written by `tools/make_physics_reference.py`.
 const TABLE: &str = include_str!("physics_reference.txt");
 
-/// Largest relative distance: sixteen units in the last place, the rounding of
-/// the longest chain of operations with room to spare.
-const TOLERANCE: f64 = 16.0 * f64::EPSILON;
+/// Largest distance in steps of binary64: the rounding of the longest formula
+/// with room to spare.
+const LARGEST_DISTANCE: u64 = 16;
+
+/// Count the binary64 values from one number to the other; both zeros are one.
+fn steps_between(one: f64, other: f64) -> u64 {
+    let place = |value: f64| {
+        let bits = i64::from_ne_bytes(value.to_ne_bytes());
+        if bits >= 0 {
+            bits
+        } else {
+            i64::MIN - bits
+        }
+    };
+    place(one).abs_diff(place(other))
+}
 
 /// One output of a kernel in the words of the table.
 #[derive(Debug, Clone, Copy)]
@@ -30,6 +43,7 @@ enum Output {
     Optional(Option<f64>),
     Flag(bool),
     OptionalFlag(Option<bool>),
+    Count(u64),
 }
 
 impl Output {
@@ -38,18 +52,20 @@ impl Output {
         match self {
             Self::Number(value) | Self::Optional(Some(value)) => {
                 let reference: f64 = expected.parse().expect("a number of the table");
-                (value - reference).abs() <= TOLERANCE * reference.abs()
+                steps_between(value, reference) <= LARGEST_DISTANCE
             }
             Self::Flag(value) | Self::OptionalFlag(Some(value)) => expected == value.to_string(),
             Self::Optional(None) | Self::OptionalFlag(None) => expected == "none",
+            Self::Count(value) => expected == value.to_string(),
         }
     }
 }
 
 /// Evaluate the kernel that a line of the table names.
 fn evaluate(function: &str, x: &[f64]) -> Vec<Output> {
-    use Output::{Flag, Number, Optional, OptionalFlag};
+    use Output::{Count, Flag, Number, Optional, OptionalFlag};
     match function {
+        "steps_between" => vec![Count(steps_between(x[0], x[1]))],
         "effective_ratio" => vec![Number(effective_ratio(x[0], x[1]))],
         "loss_boundary" => {
             let b = loss_boundary(x[0], x[1], x[2], x[3]);
@@ -140,7 +156,7 @@ fn every_kernel_meets_the_published_equations() {
         }
         lines += 1;
     }
-    assert_eq!(lines, 20);
+    assert_eq!(lines, 28);
 }
 
 #[test]

@@ -21,6 +21,7 @@ written; with it the command fails when the tracked table differs.
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from collections.abc import Callable
 from decimal import Context, Decimal, localcontext
@@ -40,6 +41,8 @@ HEADER: Final = """\
 #
 # Written by tools/make_physics_reference.py from the published equations with
 # sixty decimal digits. One line holds: function, inputs, =, outputs.
+# The lines of steps_between hold two numbers and how many binary64 values lie
+# from one to the other; both readers check their measure of distance on them.
 """
 
 PI: Final = Decimal("3.14159265358979323846264338327950288419716939937510582097494459")
@@ -386,13 +389,26 @@ CASES: Final[tuple[tuple[Callable[..., tuple[Value, ...]], tuple[float, ...]], .
 )
 
 
+DISTANCES: Final = (
+    (1.0, math.inf, 0),
+    (3.5, math.inf, 16),
+    (3.5, math.inf, 17),
+    (3.5, -math.inf, 16),
+    (-3.5, math.inf, 17),
+    (2.0, -math.inf, 16),
+    (float.fromhex("0x1.7ffffffffffffp+0"), math.inf, 24),
+    (1e-323, -math.inf, 5),
+)
+"""Start, direction and number of steps, also over a power of two and over zero."""
+
+
 def table() -> str:
     """Return the text of the reference table.
 
     Returns
     -------
     str
-        Header and one line for each case.
+        Header, one line for each case and one for each distance.
     """
     lines = [HEADER]
     with localcontext(DIGITS):
@@ -400,6 +416,9 @@ def table() -> str:
             outputs = function(*(Decimal(one) for one in inputs))
             row = [function.__name__, *(repr(one) for one in inputs), "="]
             lines.append(" ".join([*row, *(_written(one) for one in outputs)]) + "\n")
+    for start, direction, steps in DISTANCES:
+        end = math.nextafter(start, direction, steps=steps)
+        lines.append(f"steps_between {start!r} {end!r} = {steps}\n")
     return "".join(lines)
 
 

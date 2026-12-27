@@ -16,12 +16,13 @@ time with sixty decimal digits and imports nothing of the package.
 from __future__ import annotations
 
 import math
+import struct
 from collections.abc import Callable
 from dataclasses import astuple
 from pathlib import Path
 
 import pytest
-from make_physics_reference import CASES, PI, TABLE, main, table
+from make_physics_reference import CASES, DISTANCES, PI, TABLE, main, table
 
 from physics_fixtures import configuration
 from scpn_mirror_core.physics import (
@@ -36,7 +37,8 @@ from scpn_mirror_core.physics import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-EPSILON = 2.0**-52
+LARGEST_DISTANCE = 16
+"""Steps of binary64, the rounding of the longest formula with room to spare."""
 Output = float | bool | None
 
 
@@ -97,11 +99,31 @@ LINES = [
     for line in (ROOT / TABLE).read_text(encoding="utf-8").splitlines()
     if not line.startswith("#")
 ]
+STEPS = [line for line in LINES if line.startswith("steps_between ")]
 
 
-@pytest.mark.parametrize("line", LINES)
+def steps_between(one: float, other: float) -> int:
+    """Count the binary64 values from one number to the other; both zeros are one."""
+
+    def place(value: float) -> int:
+        bits: int = struct.unpack("<q", struct.pack("<d", value))[0]
+        return bits if bits >= 0 else -(bits + 2**63)
+
+    return abs(place(one) - place(other))
+
+
+@pytest.mark.parametrize("line", STEPS)
+def test_the_distance_is_the_number_of_steps(line: str) -> None:
+    """The native reader counts the same steps from the same lines."""
+    left, steps = line.split(" = ")
+    _, one, other = left.split(" ")
+    assert steps_between(float(one), float(other)) == int(steps)
+    assert steps_between(float(other), float(one)) == int(steps)
+
+
+@pytest.mark.parametrize("line", [line for line in LINES if line not in STEPS])
 def test_the_floor_meets_the_published_equation(line: str) -> None:
-    """Every output lies within sixteen units in the last place of the table."""
+    """Every output lies within sixteen steps of binary64 from the table."""
     left, right = line.split(" = ")
     function, *inputs = left.split(" ")
     outputs = FLOOR[function](*(float(one) for one in inputs))
@@ -111,7 +133,7 @@ def test_the_floor_meets_the_published_equation(line: str) -> None:
         if isinstance(output, bool) or output is None:
             assert str(output).lower() == word
         else:
-            assert math.isclose(output, float(word), rel_tol=16 * EPSILON)
+            assert steps_between(output, float(word)) <= LARGEST_DISTANCE
 
 
 def test_every_threshold_excludes_its_own_value() -> None:
@@ -138,7 +160,8 @@ def test_the_table_is_the_one_of_the_equations(
 ) -> None:
     """The tracked table is current; a changed or missing one is refused."""
     assert float(PI) == math.pi
-    assert len(LINES) == len(CASES)
+    assert len(LINES) == len(CASES) + len(DISTANCES)
+    assert len(STEPS) == len(DISTANCES)
     assert main(["--check", "--root", str(ROOT)]) == 0
     (tmp_path / TABLE).parent.mkdir(parents=True)
     assert main(["--check", "--root", str(tmp_path)]) == 1

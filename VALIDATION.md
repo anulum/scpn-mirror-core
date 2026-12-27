@@ -197,8 +197,9 @@ What is exercised, all under the 100 % statement-and-branch coverage gate
 - **Reference values**: `tools/make_physics_reference.py` evaluates the
   published equations a second time with sixty decimal digits and imports
   nothing of the package. `tests/test_physics_reference.py` and
-  `rust/tests/physics_reference.rs` read the same table and allow sixteen
-  units in the last place. Mutation tests change every operation of the
+  `rust/tests/physics_reference.rs` read the same table and allow a distance
+  of sixteen steps of binary64; lines of the table check that both count the
+  steps alike. Mutation tests change every operation of the
   formulas; `mutation.yml` (Python floor) and `rust.yml` (native crate)
   fail when a change passes the tests. Changes that behave like the
   original are listed with their reason in
