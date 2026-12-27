@@ -509,7 +509,11 @@ class ClockRelation:
             ("max_offset_s", self.max_offset_s),
             ("uncertainty_s", self.uncertainty_s),
         ):
-            if not math.isfinite(bound_value) or bound_value < 0.0:
+            if (
+                isinstance(bound_value, bool)
+                or not math.isfinite(bound_value)
+                or bound_value < 0.0
+            ):
                 raise DiagnosticPlanError(
                     f"relation.{bound_field}: must be finite and "
                     f"non-negative, got {bound_value!r}"
@@ -806,12 +810,20 @@ class ClockModel:
             )
         if not self.epoch:
             raise DiagnosticPlanError("clock.epoch: must be non-empty")
-        if not math.isfinite(self.resolution_s) or self.resolution_s <= 0.0:
+        if (
+            isinstance(self.resolution_s, bool)
+            or not math.isfinite(self.resolution_s)
+            or self.resolution_s <= 0.0
+        ):
             raise DiagnosticPlanError(
                 "clock.resolution_s: must be finite and positive, "
                 f"got {self.resolution_s!r}"
             )
-        if not math.isfinite(self.uncertainty_s) or self.uncertainty_s < 0.0:
+        if (
+            isinstance(self.uncertainty_s, bool)
+            or not math.isfinite(self.uncertainty_s)
+            or self.uncertainty_s < 0.0
+        ):
             raise DiagnosticPlanError(
                 "clock.uncertainty_s: must be finite and non-negative, "
                 f"got {self.uncertainty_s!r}"
@@ -910,13 +922,18 @@ class DiagnosticChannelPlan:
                 "channel.clock_identifier: malformed identifier "
                 f"{self.clock_identifier!r}"
             )
-        if not math.isfinite(self.sample_rate_hz) or self.sample_rate_hz <= 0.0:
+        if (
+            isinstance(self.sample_rate_hz, bool)
+            or not math.isfinite(self.sample_rate_hz)
+            or self.sample_rate_hz <= 0.0
+        ):
             raise DiagnosticPlanError(
                 "channel.sample_rate_hz: must be finite and positive, "
                 f"got {self.sample_rate_hz!r}"
             )
         if (
-            not math.isfinite(self.max_signal_frequency_hz)
+            isinstance(self.max_signal_frequency_hz, bool)
+            or not math.isfinite(self.max_signal_frequency_hz)
             or self.max_signal_frequency_hz < 0.0
         ):
             raise DiagnosticPlanError(
@@ -941,13 +958,16 @@ class DiagnosticChannelPlan:
                 "channel.timing_uncertainty_s: only event-relative channels "
                 "declare a timing uncertainty"
             )
-        if not math.isfinite(self.acquisition_start_s):
+        if isinstance(self.acquisition_start_s, bool) or not math.isfinite(
+            self.acquisition_start_s
+        ):
             raise DiagnosticPlanError(
                 "channel.acquisition_start_s: must be finite, "
                 f"got {self.acquisition_start_s!r}"
             )
         if (
-            not math.isfinite(self.acquisition_duration_s)
+            isinstance(self.acquisition_duration_s, bool)
+            or not math.isfinite(self.acquisition_duration_s)
             or self.acquisition_duration_s <= 0.0
         ):
             raise DiagnosticPlanError(
@@ -2039,6 +2059,14 @@ def _reject_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return record
 
 
+_BINDING_KEYS: Final = frozenset(
+    {
+        "catalogue_version",
+        "catalogue_digest_sha256",
+        "reactor_registry_version",
+        "reactor_registry_digest_sha256",
+    }
+)
 _CLOCK_KEYS: Final = frozenset(
     {"identifier", "kind", "epoch", "resolution_s", "uncertainty_s"}
 )
@@ -2127,6 +2155,7 @@ def plan_from_record(record: Any) -> DiagnosticPlan:
     if unknown:
         raise DiagnosticPlanError(f"record: unknown fields {unknown!r}")
     binding = _require_mapping(record, "binding")
+    _exact_entry_keys(binding, _BINDING_KEYS, "binding")
     clocks = []
     for entry in _require_list(record, "clocks"):
         if not isinstance(entry, dict):

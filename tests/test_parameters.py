@@ -15,6 +15,7 @@ any real machine.
 from __future__ import annotations
 
 import math
+from typing import cast
 
 import pytest
 
@@ -23,6 +24,7 @@ from scpn_mirror_core.parameters import (
     CellLayout,
     MirrorField,
     require_finite,
+    require_integer,
     require_positive,
 )
 
@@ -89,3 +91,21 @@ def test_invalid_layouts_are_rejected() -> None:
         CellLayout(central_cell_length_m=0.0, end_plug_cell_count=0)
     with pytest.raises(DeviceConfigurationError, match="end_plug_cell_count"):
         CellLayout(central_cell_length_m=5.0, end_plug_cell_count=-1)
+
+
+def test_a_truth_value_is_no_real_parameter() -> None:
+    """The finite guard refuses it in its own words and never converts it."""
+    for value in (True, False):
+        with pytest.raises(
+            DeviceConfigurationError, match=rf"^x: must be a number, got {value}$"
+        ):
+            require_finite("x", value)
+
+
+def test_a_count_is_a_whole_number() -> None:
+    """The integer guard returns the value and refuses everything else."""
+    assert require_integer("x", 3) == 3
+    for value in (True, False, 3.0, 2.5, "3", None):
+        with pytest.raises(DeviceConfigurationError) as refusal:
+            require_integer("x", cast("int", value))
+        assert str(refusal.value) == f"x: must be an integer, got {value!r}"

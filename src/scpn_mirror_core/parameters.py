@@ -44,11 +44,39 @@ def require_finite(name: str, value: float) -> float:
     Raises
     ------
     DeviceConfigurationError
-        If ``value`` is NaN or infinite; non-finite input is rejected,
-        never clamped.
+        If ``value`` is a truth value, NaN or infinite; such input is
+        rejected, never converted or clamped.
     """
+    if isinstance(value, bool):
+        raise DeviceConfigurationError(f"{name}: must be a number, got {value!r}")
     if not math.isfinite(value):
         raise DeviceConfigurationError(f"{name}: must be finite, got {value!r}")
+    return value
+
+
+def require_integer(name: str, value: int) -> int:
+    """Return ``value`` when it is a whole number.
+
+    Parameters
+    ----------
+    name
+        Field name reported in the rejection message.
+    value
+        Value under validation.
+
+    Returns
+    -------
+    int
+        The validated value.
+
+    Raises
+    ------
+    DeviceConfigurationError
+        If ``value`` is a truth value or no integer; it is rejected, never
+        rounded.
+    """
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise DeviceConfigurationError(f"{name}: must be an integer, got {value!r}")
     return value
 
 
@@ -191,6 +219,7 @@ class CellLayout:
             If the length is non-positive or the plug count negative.
         """
         require_positive("central_cell_length_m", self.central_cell_length_m)
+        require_integer("end_plug_cell_count", self.end_plug_cell_count)
         if self.end_plug_cell_count < 0:
             raise DeviceConfigurationError(
                 "end_plug_cell_count: must be non-negative, "

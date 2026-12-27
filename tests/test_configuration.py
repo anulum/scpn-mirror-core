@@ -260,3 +260,12 @@ def test_configuration_from_bytes_rejects_integer_spelling_of_a_real_field() -> 
     assert data.count(canonical) == 1
     with pytest.raises(DeviceConfigurationError, match="non-canonical document"):
         configuration_from_bytes(data.replace(canonical, b'"b_max_t":10'))
+
+
+def test_a_nested_object_names_its_unknown_member() -> None:
+    """The refusal says which object carries the member and what it is called."""
+    record = synthetic_configuration().to_record()
+    record["registry"]["zz"] = 1
+    with pytest.raises(DeviceConfigurationError) as refusal:
+        configuration_from_record(record)
+    assert str(refusal.value) == "registry: unknown fields ['zz']"

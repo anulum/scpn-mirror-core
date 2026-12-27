@@ -21,11 +21,11 @@ from __future__ import annotations
 
 import json
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, is_dataclass, replace
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Protocol, get_args, get_type_hints
 
 import pytest
 from hypothesis import HealthCheck, given, settings
@@ -312,3 +312,65 @@ def test_a_real_field_refuses_a_whole_number_no_double_holds(parser: Parser) -> 
             ):
                 parser.read(_replace(record, path, 10**400))
     assert seen > 0
+
+
+def _object_paths(
+    value: Any, path: tuple[str | int, ...] = ()
+) -> Iterator[tuple[str | int, ...]]:
+    """Yield the place of every object of a decoded document."""
+    if isinstance(value, dict):
+        yield path
+        for name, item in value.items():
+            yield from _object_paths(item, (*path, name))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _object_paths(item, (*path, index))
+
+
+@pytest.mark.parametrize("parser", PARSERS, ids=lambda parser: parser.name)
+def test_an_unknown_member_is_refused_in_every_object(parser: Parser) -> None:
+    """A misspelt or added member never passes in silence, at any depth."""
+    places = list(_object_paths(json.loads(parser.valid)))
+    assert places[0] == ()
+    for place in places:
+        record = json.loads(parser.valid)
+        target = record
+        for step in place:
+            target = target[step]
+        target["unknown_member"] = 1
+        with pytest.raises(parser.error, match="unknown_member"):
+            parser.read(record)
+        with pytest.raises(parser.error):
+            parser.parse(_canonical(record))
+
+
+def _declared(value: Any) -> Iterator[Any]:
+    """Yield a parsed object and every object that it holds."""
+    if is_dataclass(value):
+        yield value
+        for field in fields(value):
+            yield from _declared(getattr(value, field.name))
+    elif isinstance(value, tuple):
+        for item in value:
+            yield from _declared(item)
+
+
+@pytest.mark.parametrize("parser", PARSERS, ids=lambda parser: parser.name)
+def test_an_object_refuses_what_its_document_could_not_carry(parser: Parser) -> None:
+    """A truth value is no number and a count has no fraction."""
+    numbers = 0
+    for owner in _declared(parser.parse(parser.valid)):
+        hints = get_type_hints(type(owner))
+        for field in fields(owner):
+            kinds = {hints[field.name], *get_args(hints[field.name])}
+            if int in kinds:
+                wrong: tuple[object, ...] = (True, False, 1.0, 2.5)
+            elif float in kinds:
+                wrong = (True, False)
+            else:
+                continue
+            numbers += 1
+            for value in wrong:
+                with pytest.raises(parser.error, match=rf"(^|\.){field.name}: "):
+                    replace(owner, **{field.name: value})
+    assert numbers > 0 or parser.name == "envelope"
