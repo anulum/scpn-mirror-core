@@ -48,7 +48,8 @@ HEADER: Final = """\
 PI: Final = Decimal("3.14159265358979323846264338327950288419716939937510582097494459")
 ELEMENTARY_CHARGE_C: Final = Decimal("1.602176634e-19")
 ATOMIC_MASS_KG: Final = Decimal("1.66053906660e-27")
-KILOELECTRONVOLT_J: Final = ELEMENTARY_CHARGE_C * 1000
+with localcontext(DIGITS):  # the caller may work with fewer digits
+    KILOELECTRONVOLT_J: Final = ELEMENTARY_CHARGE_C * 1000
 
 type Value = Decimal | bool | None
 

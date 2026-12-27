@@ -16,9 +16,11 @@ time with sixty decimal digits and imports nothing of the package.
 from __future__ import annotations
 
 import math
+import runpy
 import struct
 from collections.abc import Callable
 from dataclasses import astuple
+from decimal import localcontext
 from pathlib import Path
 
 import pytest
@@ -153,6 +155,13 @@ def test_every_threshold_excludes_its_own_value() -> None:
     boundary = loss_boundary(2.0, 1.0, 5.0, 5.0)
     assert boundary.sine_squared == 1.0
     assert boundary.no_trapped_region
+
+
+def test_a_caller_with_few_digits_gets_the_same_table() -> None:
+    """The tool counts with its own sixty digits, from its first line on."""
+    with localcontext(prec=9):
+        again = runpy.run_path(str(ROOT / "tools/make_physics_reference.py"))
+        assert again["table"]() == table()
 
 
 def test_the_table_is_the_one_of_the_equations(
