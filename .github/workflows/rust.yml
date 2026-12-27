@@ -56,6 +56,9 @@ jobs:
       - name: Every feature set on the oldest supported Rust
         working-directory: rust
         run: cargo +1.85.0 hack check --feature-powerset --locked
+      - name: Tests on the oldest supported Rust
+        working-directory: rust
+        run: cargo +1.85.0 test --locked
       - name: Public interface against the commit before the change
         working-directory: rust
         env:
