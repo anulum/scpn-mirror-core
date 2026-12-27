@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from dataclasses import dataclass
 from typing import Any, Final
@@ -306,12 +307,18 @@ def _number(record: dict[str, Any], field: str) -> float:
     Raises
     ------
     DeviceConfigurationError
-        If the field is missing or not a real number.
+        If the field is missing, not a real number or beyond the range of double
+        precision.
     """
     value = record.get(field)
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise DeviceConfigurationError(f"{field}: must be a number, got {value!r}")
-    return float(value)
+    try:
+        return float(value)
+    except OverflowError as exc:
+        raise DeviceConfigurationError(
+            f"{field}: must be within the range of double precision"
+        ) from exc
 
 
 def _integer(record: dict[str, Any], field: str) -> int:
@@ -472,10 +479,12 @@ def configuration_from_bytes(data: bytes) -> DeviceConfiguration:
     Parameters
     ----------
     data
-        UTF-8 JSON document exactly as :meth:`DeviceConfiguration.canonical_bytes`
-        emits it. NaN and infinity literals and duplicate members are
-        rejected, and so is any document whose bytes differ from the
-        canonical serialisation of the object it describes.
+        UTF-8 JSON document exactly as
+        :meth:`DeviceConfiguration.canonical_bytes` emits it. NaN and
+        infinity literals, whole numbers beyond the range of double
+        precision and duplicate members are rejected, and so is any
+        document whose bytes differ from the canonical serialisation of
+        the object it describes.
 
     Returns
     -------
@@ -495,10 +504,18 @@ def configuration_from_bytes(data: bytes) -> DeviceConfiguration:
             f"record: non-finite JSON literal {literal!r} is rejected"
         )
 
+    def _whole_number(literal: str) -> int:
+        if math.isinf(float(literal)):
+            raise DeviceConfigurationError(
+                "record: a whole number beyond double precision is rejected"
+            )
+        return int(literal)
+
     try:
         record = json.loads(
             data.decode("utf-8"),
             parse_constant=_reject_constant,
+            parse_int=_whole_number,
             object_pairs_hook=_reject_duplicates,
         )
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:

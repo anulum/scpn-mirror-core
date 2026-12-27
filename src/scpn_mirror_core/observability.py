@@ -1735,12 +1735,18 @@ def _number(record: dict[str, Any], field: str) -> float:
     Raises
     ------
     DiagnosticPlanError
-        If the field is missing or not a real number.
+        If the field is missing, not a real number or beyond the range of double
+        precision.
     """
     value = record.get(field)
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise DiagnosticPlanError(f"{field}: must be a number, got {value!r}")
-    return float(value)
+    try:
+        return float(value)
+    except OverflowError as exc:
+        raise DiagnosticPlanError(
+            f"{field}: must be within the range of double precision"
+        ) from exc
 
 
 def _optional_number(record: dict[str, Any], field: str) -> float | None:
@@ -1768,11 +1774,12 @@ def _optional_number(record: dict[str, Any], field: str) -> float | None:
         return None
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise DiagnosticPlanError(f"{field}: must be a number or null, got {value!r}")
-    if not math.isfinite(value):
+    number = _number(record, field)
+    if not math.isfinite(number):
         raise DiagnosticPlanError(
-            f"{field}: must be a finite number or null, got {value!r}"
+            f"{field}: must be a finite number or null, got {number!r}"
         )
-    return float(value)
+    return number
 
 
 def _boolean(record: dict[str, Any], field: str) -> bool:
@@ -2259,8 +2266,9 @@ def plan_from_bytes(data: bytes) -> DiagnosticPlan:
     Parameters
     ----------
     data
-        UTF-8 JSON document; NaN and infinity literals, duplicate
-        members, and non-canonical byte forms are rejected.
+        UTF-8 JSON document; NaN and infinity literals, whole numbers
+        beyond the range of double precision, duplicate members, and
+        non-canonical byte forms are rejected.
 
     Returns
     -------
@@ -2278,10 +2286,18 @@ def plan_from_bytes(data: bytes) -> DiagnosticPlan:
             f"record: non-finite JSON literal {literal!r} is rejected"
         )
 
+    def _whole_number(literal: str) -> int:
+        if math.isinf(float(literal)):
+            raise DiagnosticPlanError(
+                "record: a whole number beyond double precision is rejected"
+            )
+        return int(literal)
+
     try:
         record = json.loads(
             data.decode("utf-8"),
             parse_constant=_reject_constant,
+            parse_int=_whole_number,
             object_pairs_hook=_reject_duplicates,
         )
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:

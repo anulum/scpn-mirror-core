@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from dataclasses import dataclass
 from typing import Any, Final
@@ -517,8 +518,9 @@ def envelope_from_bytes(data: bytes) -> PlanEnvelope:
     Parameters
     ----------
     data
-        UTF-8 JSON document; NaN and infinity literals, duplicate
-        members, and non-canonical byte forms are rejected.
+        UTF-8 JSON document; NaN and infinity literals, whole numbers
+        beyond the range of double precision, duplicate members, and
+        non-canonical byte forms are rejected.
 
     Returns
     -------
@@ -537,10 +539,18 @@ def envelope_from_bytes(data: bytes) -> PlanEnvelope:
             f"record: non-finite JSON literal {literal!r} is rejected"
         )
 
+    def _whole_number(literal: str) -> int:
+        if math.isinf(float(literal)):
+            raise DiagnosticPlanError(
+                "record: a whole number beyond double precision is rejected"
+            )
+        return int(literal)
+
     try:
         record = json.loads(
             data.decode("utf-8"),
             parse_constant=_reject_constant,
+            parse_int=_whole_number,
             object_pairs_hook=_reject_duplicates,
         )
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
