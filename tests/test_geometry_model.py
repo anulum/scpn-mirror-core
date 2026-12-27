@@ -279,6 +279,19 @@ def test_clearances_cover_every_section_the_tube_enters() -> None:
         assert item.largest_flux_tube_radius_m < item.bore_radius_m
 
 
+def test_the_sections_follow_one_another_without_a_gap() -> None:
+    """Five sections cover the vacuum from one end wall to the other."""
+    stations = axial_stations(reference_configuration(), reference_geometry())
+    sections = aperture_sections(reference_geometry(), stations)
+    assert [(section.z_low_m, section.z_high_m) for section in sections] == [
+        (-stations.expander_end_m, -stations.coil_end_m),
+        (-stations.coil_end_m, -stations.vessel_end_m),
+        (-stations.vessel_end_m, stations.vessel_end_m),
+        (stations.vessel_end_m, stations.coil_end_m),
+        (stations.coil_end_m, stations.expander_end_m),
+    ]
+
+
 def test_the_tube_clears_the_throat_it_has_to_pass() -> None:
     """The narrowest aperture of the assembly is cleared by the column."""
     geometry = reference_geometry()

@@ -35,6 +35,7 @@ from scpn_mirror_core.geometry import (
     DeviceGeometry,
     DeviceModel3D,
     FieldProfile,
+    axial_stations,
     build_device_model,
 )
 from scpn_mirror_core.parameters import CellLayout, MirrorField
@@ -83,7 +84,7 @@ def build(
 @pytest.mark.parametrize("segments", [0, 4, 20, 7])
 def test_the_segment_rule_is_checked_first(segments: int) -> None:
     """An invalid segment count is refused before anything is built."""
-    with pytest.raises(DeviceGeometryError):
+    with pytest.raises(DeviceGeometryError, match=r"^segments: must be .*got "):
         build(segments=segments)
 
 
@@ -111,6 +112,26 @@ def test_central_cell_coils_that_would_cross_the_midplane_are_refused() -> None:
         build(geometry=geometry)
 
 
+def test_central_cell_coils_that_would_touch_at_the_midplane_are_refused() -> None:
+    """An offset of exactly half the length leaves no gap between the coils."""
+    reference = reference_geometry()
+    geometry = dataclasses.replace(
+        reference, central_cell_coil_offset_m=reference.central_cell_coil_length_m / 2
+    )
+    with pytest.raises(DeviceGeometryError, match="central_cell_coil_offset_m"):
+        build(geometry=geometry)
+
+
+def test_a_central_cell_coil_may_end_where_the_vessel_ends() -> None:
+    """The last place inside the cell is still inside it."""
+    geometry = dataclasses.replace(
+        reference_geometry(), central_cell_coil_offset_m=0.85
+    )
+    stations = axial_stations(reference_configuration(), geometry)
+    assert stations.central_cell_coil_high_m == stations.vessel_end_m == 1.0
+    assert len(build(geometry=geometry).meshes) == 10
+
+
 def test_a_central_cell_coil_outside_the_cell_is_refused() -> None:
     """A trim coil past the vessel end would sit on the mirror coil."""
     geometry = dataclasses.replace(
@@ -122,14 +143,18 @@ def test_a_central_cell_coil_outside_the_cell_is_refused() -> None:
 
 def test_the_field_profile_contract_is_enforced_by_the_build() -> None:
     """A profile the contract refuses never reaches the composition."""
-    with pytest.raises(DeviceGeometryError, match="at least 2 samples"):
+    with pytest.raises(
+        DeviceGeometryError, match=r"^field_profile: must carry at least 2 samples"
+    ):
         build(profile=((0.0, 0.5),))
 
 
 def test_a_profile_without_a_midplane_sample_is_refused_by_the_build() -> None:
     """The build needs the field at the plane the declared radius belongs to."""
     profile = tuple(sample for sample in reference_field_profile() if sample[0] != 0.0)
-    with pytest.raises(DeviceGeometryError, match=r"sample at z = 0\.0"):
+    with pytest.raises(
+        DeviceGeometryError, match=r"^field_profile: must carry a sample at z = 0\.0"
+    ):
         build(profile=profile)
 
 
@@ -152,6 +177,47 @@ def test_a_throat_field_that_contradicts_the_configuration_is_refused() -> None:
         build(configuration=configuration)
 
 
+@pytest.mark.parametrize(("plane", "named"), [(0.0, "b_min_t"), (1.2, "b_max_t")])
+def test_the_field_may_differ_by_a_rounding_and_by_no_more(
+    plane: float, named: str
+) -> None:
+    """One part in ten to the thirteen passes, one in ten to the ten does not."""
+
+    def scaled(factor: float) -> FieldProfile:
+        return tuple(
+            (height, strength * factor if abs(height) == plane else strength)
+            for height, strength in reference_field_profile()
+        )
+
+    assert len(build(profile=scaled(1.0 + 1.0e-13)).meshes) == 10
+    with pytest.raises(DeviceGeometryError, match=named):
+        build(profile=scaled(1.0 + 1.0e-10))
+
+
+def test_a_field_just_below_the_largest_is_not_a_throat_field() -> None:
+    """Only a sample that carries the largest field has to sit in a coil."""
+    profile = tuple(
+        (height, 8.0 * (1.0 - 1.0e-10) if height == 0.6 else strength)
+        for height, strength in reference_field_profile()
+    )
+    assert build(profile=profile).field_profile == profile
+
+
+@pytest.mark.parametrize("face", ["inboard", "outboard"])
+@pytest.mark.parametrize("side", [-1.0, 1.0])
+def test_the_largest_field_may_sit_on_a_face_of_a_mirror_coil(
+    side: float, face: str
+) -> None:
+    """Both faces belong to the coil, upstream and downstream."""
+    stations = axial_stations(reference_configuration(), reference_geometry())
+    plane = side * (stations.vessel_end_m if face == "inboard" else stations.coil_end_m)
+    samples = dict(reference_field_profile())
+    samples[side * stations.throat_m] = 7.0
+    samples[plane] = 8.0
+    profile = tuple(sorted(samples.items()))
+    assert build(profile=profile).field_profile == profile
+
+
 def test_a_field_maximum_away_from_a_throat_is_refused() -> None:
     """A maximum inside the central cell is not a throat and is refused."""
     profile = tuple(
@@ -168,6 +234,13 @@ def test_a_profile_that_stops_short_of_the_throats_is_refused() -> None:
         build(profile=((-1.0, 8.0), (0.0, 0.5), (1.0, 8.0)))
 
 
+@pytest.mark.parametrize(("low", "high"), [(-1.1, 1.2), (-1.2, 1.1)])
+def test_a_profile_that_misses_one_throat_is_refused(low: float, high: float) -> None:
+    """Reaching the other throat does not make up for it."""
+    with pytest.raises(DeviceGeometryError, match="must cover the throats"):
+        build(profile=((low, 8.0), (0.0, 0.5), (high, 8.0)))
+
+
 def test_a_profile_reaching_past_the_vacuum_envelope_is_refused() -> None:
     """The column cannot pass through an end wall."""
     profile = (
@@ -177,6 +250,21 @@ def test_a_profile_reaching_past_the_vacuum_envelope_is_refused() -> None:
     )
     with pytest.raises(DeviceGeometryError, match="vacuum envelope"):
         build(profile=profile)
+
+
+@pytest.mark.parametrize("beyond", [-2.5, 2.5])
+def test_a_profile_past_one_end_of_the_envelope_is_refused(beyond: float) -> None:
+    """One end wall is enough to stop the column."""
+    profile = tuple(sorted((*reference_field_profile(), (beyond, 0.04))))
+    with pytest.raises(DeviceGeometryError, match="vacuum envelope"):
+        build(profile=profile)
+
+
+def test_a_profile_may_reach_both_end_walls() -> None:
+    """The column may touch the inner faces of the end walls."""
+    end = axial_stations(reference_configuration(), reference_geometry()).expander_end_m
+    profile = ((-end, 0.04), *reference_field_profile(), (end, 0.04))
+    assert build(profile=profile).field_profile == profile
 
 
 def test_a_tube_wider_than_the_throat_bore_is_refused() -> None:
@@ -211,6 +299,13 @@ def test_the_body_inventory_is_enforced_on_the_record() -> None:
     model = build()
     with pytest.raises(DeviceGeometryError, match="bodies must be exactly"):
         dataclasses.replace(model, meshes=model.meshes[::-1])
+
+
+def test_a_record_with_a_value_that_is_no_number_has_no_bytes() -> None:
+    """A model put together by hand cannot give a file that is no JSON."""
+    model = dataclasses.replace(build(), midplane_plasma_radius_m=math.nan)
+    with pytest.raises(ValueError, match="not JSON compliant"):
+        model.canonical_bytes()
 
 
 def test_a_uniform_field_cannot_be_declared_at_all() -> None:
