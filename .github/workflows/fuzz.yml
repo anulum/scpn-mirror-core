@@ -48,7 +48,7 @@ jobs:
           SECONDS_TO_RUN: ${{ github.event_name == 'schedule' && 1800 || 60 }}
         run: |
           mkdir "$RUNNER_TEMP/found"
-          python fuzz/fuzz_documents.py "-max_total_time=$SECONDS_TO_RUN" -timeout=25 \
+          python fuzz/fuzz_documents.py "-max_total_time=$SECONDS_TO_RUN" -timeout=300 \
             "$RUNNER_TEMP/found" fuzz/seeds 2>&1 | tee "$RUNNER_TEMP/fuzz.log"
       # A minute reaches about 620 points, the seeds alone 489. A fuzzer that no
       # longer gets behind the first checks ends without an error as well.

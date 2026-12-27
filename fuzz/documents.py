@@ -209,11 +209,11 @@ def change_document(
     if choice.randrange(BYTE_CHANGES) == 0:
         return change_bytes(data, max_size)
     document = _document(data, choice)
-    for _ in range(choice.randint(1, 3)):
-        _change(document, choice)
-        if not document:
-            break
     try:
+        for _ in range(choice.randint(1, 3)):
+            _change(document, choice)
+            if not document:
+                break
         changed = canonical(document)
     except RecursionError:
         return change_bytes(data, max_size)

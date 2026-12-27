@@ -82,6 +82,17 @@ def test_an_input_that_is_no_object_is_replaced_by_a_seed(data: bytes) -> None:
     assert any(len(result) > 200 for result in results)
 
 
+def test_a_document_too_deep_to_copy_gives_way_to_the_byte_mutation() -> None:
+    """The change of a deeply nested value ends in a result and in no error."""
+    data = b'{"a":' + b"[" * 2_000 + b"]" * 2_000 + b"}\n"
+    results = [
+        change_document(data, 65_536, number, drop_the_first_byte)
+        for number in range(60)
+    ]
+    assert any(result != data[1:] for result in results)
+    assert results.count(data[1:]) > 60 / 8 * 2
+
+
 def test_no_change_exceeds_the_limit() -> None:
     """A document that grows too long gives way to the byte mutation."""
     for number in range(200):
