@@ -63,6 +63,15 @@ def test_inventory_reports_exact_capability_set() -> None:
     assert inventory["source"]["manifest_sha256"] == sha256_of_file(MANIFEST)
 
 
+def test_both_architecture_pages_give_the_count_of_the_inventory() -> None:
+    """The summary and the full record name as many capabilities as the inventory."""
+    counted = generate_inventory(MANIFEST)["implemented_capability_count"]
+    word = ("zero", "one", "two", "three", "four", "five")[counted]
+    for page in ("ARCHITECTURE.md", "docs/ARCHITECTURE.md"):
+        text = " ".join((REPO / page).read_text(encoding="utf-8").split())
+        assert f"{word} implemented capabilities" in text, page
+
+
 def test_committed_inventory_is_in_sync(capsys: pytest.CaptureFixture[str]) -> None:
     """The committed inventory matches a fresh generation byte for byte."""
     with contextlib.chdir(REPO):
