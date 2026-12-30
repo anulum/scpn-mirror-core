@@ -41,7 +41,7 @@ jobs:
           rustup toolchain install 1.98.0 1.85.0 --profile minimal
           rustup default 1.98.0
       - name: Install the checkers
-        uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
+        uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
         with:
           tool: cargo-audit@0.23.0,cargo-deny@0.22.3,cargo-hack@0.6.48,cargo-machete@0.10.1,cargo-semver-checks@0.52.0
       - name: Advisories
@@ -81,7 +81,7 @@ jobs:
           rustup toolchain install nightly-2026-12-25 --profile minimal --component llvm-tools,miri,rust-src
           rustup default nightly-2026-12-25
       - name: Install the runners
-        uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
+        uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
         with:
           tool: cargo-careful@0.4.10,cargo-llvm-cov@0.9.4
       - name: Tests with complete line and function coverage
@@ -136,7 +136,7 @@ jobs:
           rustup toolchain install 1.98.0 --profile minimal
           rustup default 1.98.0
       - name: Install the mutation tool
-        uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
+        uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
         with:
           tool: cargo-mutants@27.1.0
       - name: Every change of a formula makes a test fail
