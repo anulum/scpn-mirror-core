@@ -54,7 +54,7 @@ def require_finite(name: str, value: float) -> float:
     return value
 
 
-def require_integer(name: str, value: int) -> int:
+def require_integer(name: str, value: object) -> int:
     """Return ``value`` when it is a whole number.
 
     Parameters

@@ -15,7 +15,6 @@ any real machine.
 from __future__ import annotations
 
 import math
-from typing import cast
 
 import pytest
 
@@ -102,11 +101,10 @@ def test_a_truth_value_is_no_real_parameter() -> None:
             require_finite("x", value)
 
 
-@pytest.mark.ill_typed
 def test_a_count_is_a_whole_number() -> None:
     """The integer guard returns the value and refuses everything else."""
     assert require_integer("x", 3) == 3
     for value in (True, False, 3.0, 2.5, "3", None):
         with pytest.raises(DeviceConfigurationError) as refusal:
-            require_integer("x", cast("int", value))
+            require_integer("x", value)
         assert str(refusal.value) == f"x: must be an integer, got {value!r}"

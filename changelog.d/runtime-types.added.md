@@ -9,3 +9,6 @@ SCPN Mirror Core — change fragment
 -->
 
 The tests also run with every annotation of the package checked at run time.
+
+The check of a whole number says in its signature that it takes any value: it is there
+to refuse one that is not a whole number.
