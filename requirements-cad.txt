@@ -2695,9 +2695,9 @@ pygments==2.21.1 \
     #   pytest
     #   rich
     #   textual
-pymdown-extensions==14.0.1 \
-    --hash=sha256:1b55d280bae14180ff4f1322202419b21c9d3e3884a61685cbba3ccb16983c83 \
-    --hash=sha256:5fd246a805a10c0e79f3ef3b9348c06d6554800d02e782b3434c28b7df892331
+pymdown-extensions==14.1 \
+    --hash=sha256:631014f666999ef18724be596a808ed0e88a3b3d44c7fb160048ba031ce8dcbe \
+    --hash=sha256:b2807d66b11fe7d0f870c0e1a599146c7aeec48799506b871968fcba508ce665
     # via
     #   -c requirements-dev.txt
     #   mkdocs-material
@@ -2736,9 +2736,9 @@ python-dateutil==4.0.0 \
     #   -c requirements-dev.txt
     #   ghp-import
     #   matplotlib
-python-debian==1.1.1 \
-    --hash=sha256:f98ae013e8e5310e49041cc3860a7105df73af73d4ff1d8afb474770d328a6ad \
-    --hash=sha256:fe4fc3dc798dbf1f0ef5865e2b1b4f7cc0352b6a511b25ab7594906c64a73629
+python-debian==1.2.0 \
+    --hash=sha256:5cacfc671585af51d210fa639eb70c566dcfd9b6a54e10b1b0d7f9a9f7334705 \
+    --hash=sha256:a7809520700b49a30952aa32d67171f50f9485d3dd56162e32a0fe1c7ecb2260
     # via
     #   -c requirements-dev.txt
     #   reuse
@@ -3220,9 +3220,9 @@ trame-vuetify==3.3.0 \
     --hash=sha256:3a68a8457a439c1f2d456bfa1004091116a4c9988503f594fd44e980222773f2 \
     --hash=sha256:cdef8316d7e7100a6a35aa6d76dd03263956041b534578ba9218f316ffc7d9f9
     # via cadquery
-typeguard==4.7.0 \
-    --hash=sha256:060e0465dd9e0429301f5f9fa6b39d53de271e9415de85461037b4631a7e6f2c \
-    --hash=sha256:18464521f97ed12123218be0feaa0ede5ec4e55c09ee30ebe3ada7b2266d5674
+typeguard==4.8.0 \
+    --hash=sha256:a3303c48f35c0b53724ecff4135462c44f752500149b98b10a6ae20bfe0369a1 \
+    --hash=sha256:fa8db716712f7a3857dc33179ebfe0a596d9791d0d368d90cee896c3dbb22c28
     # via
     #   -c requirements-dev.txt
     #   scpn-mirror-core (pyproject.toml:dev)
@@ -3232,9 +3232,9 @@ types-atheris==3.1.0.20261119 \
     # via
     #   -c requirements-dev.txt
     #   scpn-mirror-core (pyproject.toml:dev)
-types-pyyaml==6.0.12.20261226 \
-    --hash=sha256:2d7464f60c2ebd63502e8498f3d5dd04c5eb36b22bf2610855ca9a73ed5809c3 \
-    --hash=sha256:bc72ae110960900c6538e9c1e734d8a79f322479984ed85a1dbd4e0198da20b1
+types-pyyaml==6.0.12.20261230 \
+    --hash=sha256:690937b910b5bf94abf430304c6143fd45d1e8e0a0464b9a3c83f51c8a502dae \
+    --hash=sha256:a9947e0a80fdae5b4baa06f742d9d1d3d5642f8a731a5c70906e093fa5351206
     # via
     #   -c requirements-dev.txt
     #   scpn-mirror-core (pyproject.toml:dev)
