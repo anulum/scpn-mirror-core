@@ -102,6 +102,7 @@ def test_a_truth_value_is_no_real_parameter() -> None:
             require_finite("x", value)
 
 
+@pytest.mark.ill_typed
 def test_a_count_is_a_whole_number() -> None:
     """The integer guard returns the value and refuses everything else."""
     assert require_integer("x", 3) == 3
