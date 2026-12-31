@@ -47,3 +47,16 @@ SCPN Mirror Core — documentation accessibility styles
   overflow-wrap: anywhere;
   white-space: normal;
 }
+
+/* The page body reaches the footer, so the side bar lies on one background. On a
+   short page an entry of two lines stood half beside the body, where its contrast
+   cannot be checked. */
+.md-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.md-main__inner {
+  flex-grow: 1;
+  width: 100%;
+}
