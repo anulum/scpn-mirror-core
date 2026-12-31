@@ -166,7 +166,10 @@ def assert_contract(parser: Parser, data: bytes) -> None:
 
 
 def call_on_fixed_stack(function: Callable[..., object], *arguments: object) -> None:
-    """Call a function in a thread whose stack has one size on every machine.
+    """Call a function in a thread with a small stack.
+
+    The C library may hand it the stack of a thread that has ended, up to four times
+    as large, so a document that has to be too deep must not fit into that either.
 
     Parameters
     ----------
@@ -264,7 +267,7 @@ def test_deep_nesting_is_refused_with_the_package_error(
 ) -> None:
     """Nesting deeper than the interpreter can follow is a parser error."""
     with pytest.raises(parser.error, match="JSON nesting is too deep"):
-        call_on_fixed_stack(parser.parse, opening * 100_000)
+        call_on_fixed_stack(parser.parse, opening * 1_000_000)
 
 
 @pytest.mark.parametrize("parser", PARSERS, ids=lambda parser: parser.name)
